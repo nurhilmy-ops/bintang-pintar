@@ -1,0 +1,1024 @@
+<title>Spotlight</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700&family=DM+Serif+Display:ital@0;1&display=swap">
+<style>
+/* Layout: one column, max 720px. Home → rehearsal (quiz) → curtain call → episode. Side rooms: Glam Studio, Dance-Off, Siri, parent area behind a PIN. */
+:root{
+  --bg:#FBF0F5; --surface:#FFFFFF; --sunk:#F4E1EA; --ink:#27122B; --muted:#77607B; --line:#EAD2DE;
+  --rose:#D11D66; --rose-ink:#FFFFFF; --gold:#B47B00; --glow:#FFCF5C;
+  --stage:#2B0F36; --stage-2:#4A1A55; --stage-ink:#FCEFF7;
+  --ok:#15804D; --ok-bg:#DCF2E5; --bad:#C1344A; --bad-bg:#FBE0E5;
+  --c-mat:#3A66D8; --c-bm:#D9502A; --c-bi:#8248DA; --c-pi:#118F66; --c-sn:#0B8E9E; --c-sj:#A86A12;
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-drama:"DM Serif Display",Georgia,"Times New Roman",serif;
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#150A18; --surface:#211126; --sunk:#2D1934; --ink:#F7E9F2; --muted:#B89DBB; --line:#3B2343;
+  --rose:#FF4F98; --rose-ink:#22050F; --gold:#FFC94A; --glow:#FFD873;
+  --stage:#0E0412; --stage-2:#2C0F35; --stage-ink:#FCEFF7;
+  --ok:#4CC584; --ok-bg:#143726; --bad:#FF7B8C; --bad-bg:#3D1720;
+  --c-mat:#7EA2FF; --c-bm:#FF8C61; --c-bi:#B68CFF; --c-pi:#45CF9C; --c-sn:#39C6D4; --c-sj:#E2A44A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150A18; --surface:#211126; --sunk:#2D1934; --ink:#F7E9F2; --muted:#B89DBB; --line:#3B2343;
+  --rose:#FF4F98; --rose-ink:#22050F; --gold:#FFC94A; --glow:#FFD873;
+  --stage:#0E0412; --stage-2:#2C0F35; --stage-ink:#FCEFF7;
+  --ok:#4CC584; --ok-bg:#143726; --bad:#FF7B8C; --bad-bg:#3D1720;
+  --c-mat:#7EA2FF; --c-bm:#FF8C61; --c-bi:#B68CFF; --c-pi:#45CF9C; --c-sn:#39C6D4; --c-sj:#E2A44A; color-scheme:dark}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+.app{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.9rem;font-weight:800} h2{font-size:1.3rem;font-weight:800} h3{font-size:1.05rem;font-weight:800}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.muted{color:var(--muted)}
+.label{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.panel{background:var(--surface);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.btn{background:var(--rose);color:var(--rose-ink);font-weight:700;padding:11px 20px;border-radius:999px;font-size:1rem}
+.btn.sec{background:var(--sunk);color:var(--ink)}
+.btn.danger{background:var(--bad);color:#fff}
+.ghost{white-space:nowrap;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:.85rem;font-weight:700;color:var(--muted);background:var(--surface)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums}
+.chip svg{width:18px;height:18px;flex:none}
+.ic-fire{color:#F06A2B} .ic-spark{color:var(--gold)} .ic-crown{color:var(--gold)}
+
+/* hero stage */
+.hero{background:radial-gradient(120% 90% at 22% 0%,var(--stage-2),var(--stage) 70%);color:var(--stage-ink);border-radius:26px;padding:18px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:-30px;top:-80px;width:240px;height:320px;background:conic-gradient(from 160deg at 50% 0%,transparent 0 12deg,rgba(255,220,150,.16) 14deg 34deg,transparent 36deg);pointer-events:none}
+.hero .av{width:150px;border-radius:18px;overflow:hidden;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero .av svg{display:block;width:100%;height:auto}
+.hero .body{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;min-width:0}
+.hero .label{color:var(--glow);opacity:.95}
+.hero h2{font-family:var(--f-drama);font-weight:400;font-size:1.75rem;letter-spacing:0}
+.hero .prev{font-size:.92rem;opacity:.85;font-style:italic}
+.cta{align-self:flex-start;background:var(--glow);color:#2A1500;font-family:var(--f-display);font-weight:800;font-size:1.15rem;padding:12px 24px;border-radius:999px;box-shadow:0 0 0 0 rgba(255,207,92,.6);animation:pulse 2.4s infinite}
+.cta:active{transform:translateY(2px)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,207,92,.55)}70%{box-shadow:0 0 0 14px rgba(255,207,92,0)}100%{box-shadow:0 0 0 0 rgba(255,207,92,0)}}
+.mix{display:flex;flex-wrap:wrap;gap:5px}
+.mix span{font-size:.75rem;font-weight:700;background:rgba(255,255,255,.14);padding:2px 9px;border-radius:99px}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--surface);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0;border:2px solid transparent}
+.tile:hover:not(:disabled){border-color:var(--line)}
+.tile .big{font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.tile small{color:var(--muted);font-size:.86rem;line-height:1.35}
+.meter{height:9px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--glow));border-radius:99px}
+
+/* chart */
+.chart{display:flex;flex-direction:column;gap:6px}
+.crow{display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:14px;font-variant-numeric:tabular-nums}
+.crow.me{background:var(--sunk);font-weight:700}
+.crow .pos{font-family:var(--f-display);font-weight:800;color:var(--muted);text-align:center}
+.crow .ini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.8rem;overflow:hidden}
+.crow .ini svg{width:34px;height:34px;display:block}
+.crow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.subj{background:var(--surface);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid transparent;min-width:0}
+.subj:hover{border-color:var(--line)}
+.badge{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:.95rem;color:#fff;background:var(--sc)}
+.subj div{min-width:0}
+.subj b{display:block;font-family:var(--f-display);font-size:1.02rem;line-height:1.15}
+.subj small{color:var(--muted);font-size:.82rem}
+
+/* quiz */
+.qbar{display:flex;align-items:center;gap:12px}
+.qbar .x{width:42px;height:42px;border-radius:50%;background:var(--surface);font-size:1.3rem;font-weight:700;flex:none}
+.prog{flex:1;height:10px;background:var(--surface);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--glow));transition:width .4s}
+.count{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.combo{font-family:var(--f-display);font-weight:800;padding:5px 12px;border-radius:999px;background:var(--surface);font-size:.95rem;transition:transform .2s}
+.combo.hot{background:var(--rose);color:var(--rose-ink)}
+.combo.bump{transform:scale(1.18)}
+.card{background:var(--surface);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.card .tag{align-self:flex-start;font-size:.78rem;font-weight:700;color:#fff;background:var(--sc);padding:3px 11px;border-radius:999px}
+.qtext{font-size:1.28rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.passage{display:block;background:var(--sunk);border-radius:14px;padding:12px 14px;font-size:1.02rem;font-weight:400;margin-bottom:10px;line-height:1.55}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:1.08rem;font-weight:600;text-align:left;min-height:58px;overflow-wrap:anywhere;transition:transform .12s}
+.opt:hover:not(:disabled){border-color:var(--rose)}
+.opt:active:not(:disabled){transform:scale(.98)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb{border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--ok-bg)} .fb.bad{background:var(--bad-bg)}
+.fb h3{font-size:1.2rem}
+.next{align-self:flex-start;background:var(--ink);color:var(--bg);font-weight:700;padding:11px 22px;border-radius:999px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.92em;margin:0 2px}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.spark{position:absolute;width:10px;height:10px;pointer-events:none;z-index:5}
+.spark::before{content:"";position:absolute;inset:0;background:var(--c,var(--glow));clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+
+/* curtain call */
+.done{align-items:center;text-align:center}
+.done .bigscore{font-family:var(--f-display);font-weight:800;font-size:3.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.awards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.awards span{background:var(--sunk);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.88rem}
+.gain{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.wronglist{align-self:stretch;text-align:left;display:flex;flex-direction:column;gap:8px}
+.wronglist div{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:.95rem}
+
+/* episode */
+.ep{background:radial-gradient(140% 70% at 50% 0%,var(--stage-2),var(--stage) 75%);color:var(--stage-ink);border-radius:26px;padding:20px 16px;display:flex;flex-direction:column;gap:12px;min-height:60vh}
+.ep .label{color:var(--glow)}
+.ep h1{font-family:var(--f-drama);font-weight:400;font-size:2rem;letter-spacing:0}
+.lines{display:flex;flex-direction:column;gap:10px}
+.ln{max-width:88%;animation:rise .35s ease-out both}
+.ln.nar{align-self:center;max-width:94%;text-align:center;font-style:italic;opacity:.88;font-size:.98rem}
+.ln.say{display:flex;gap:8px;align-items:flex-end}
+.ln.say .who{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff;overflow:hidden}
+.ln.say .who svg{width:34px;height:34px;display:block}
+.ln.say .bub{background:rgba(255,255,255,.1);border-radius:18px 18px 18px 6px;padding:9px 13px;min-width:0}
+.ln.say .bub b{display:block;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase}
+.ln.me{align-self:flex-end;flex-direction:row-reverse}
+.ln.me .bub{background:var(--rose);color:#fff;border-radius:18px 18px 6px 18px}
+.ln.me .bub b{color:#fff;opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.choices{display:flex;flex-direction:column;gap:10px;animation:rise .35s both}
+.choices .ask{font-weight:700;text-align:center}
+.choice{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);color:var(--stage-ink);border-radius:16px;padding:13px 15px;text-align:left;font-weight:600}
+.choice:hover:not(:disabled){border-color:var(--glow)}
+.choice.picked{border-color:var(--glow);background:rgba(255,207,92,.16)}
+.choice small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--glow);margin-top:3px}
+.hook{font-family:var(--f-drama);font-style:italic;font-size:1.45rem;text-align:center;line-height:1.3;padding:14px 4px;animation:rise .6s both}
+.tbc{font-family:var(--f-display);font-weight:800;letter-spacing:.3em;text-transform:uppercase;text-align:center;color:var(--glow);font-size:.85rem}
+.tap{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));align-self:center;background:var(--glow);color:#2A1500;font-weight:800;padding:12px 30px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+
+/* studio */
+.studio-top{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.studio-top .av{border-radius:22px;overflow:hidden}
+.studio-top .av svg{display:block;width:100%;height:auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tabs button{flex:none;padding:7px 13px;border-radius:999px;background:var(--surface);font-weight:700;font-size:.88rem;border:1.5px solid var(--line)}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.item{background:var(--surface);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;position:relative;min-width:0}
+.item[aria-pressed="true"]{border-color:var(--rose)}
+.item .pv{width:72px;height:72px;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.item .pv svg{width:72px;height:72px;display:block}
+.item .sw{width:52px;height:52px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line)}
+.item small{font-size:.78rem;font-weight:700;text-align:center;line-height:1.2}
+.item .price{position:absolute;top:6px;right:6px;background:var(--ink);color:var(--bg);font-size:.7rem;font-weight:800;border-radius:99px;padding:1px 7px;display:flex;align-items:center;gap:2px}
+.item.locked .pv,.item.locked .sw{filter:grayscale(.65) opacity(.7)}
+.buy{background:var(--surface);border-radius:var(--r);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* dance */
+.dance{background:var(--stage);color:var(--stage-ink);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;min-height:70vh}
+.floor{position:absolute;inset:auto -20% -40% -20%;height:70%;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,79,152,.18) 0 10deg,rgba(255,207,92,.12) 10deg 20deg);opacity:.5;pointer-events:none;transition:opacity .1s}
+.dance.beat .floor{opacity:.95}
+.dance .tbar{height:8px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.dance .tbar i{display:block;height:100%;background:var(--glow)}
+.dq{background:rgba(255,255,255,.08);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.dq .q{font-size:1.15rem;font-weight:600}
+.dq .a{font-family:var(--f-display);font-weight:800;font-size:1.35rem;color:var(--glow)}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:1}
+.tf button{padding:20px;border-radius:20px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;color:#fff}
+.tf .y{background:#1C9A5E} .tf .n{background:#D2344F}
+.dance.flash-ok .dq{box-shadow:0 0 0 3px #4CC584} .dance.flash-bad .dq{box-shadow:0 0 0 3px #FF7B8C}
+
+/* forms / parent */
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem}
+.field input,.field select{font:inherit;font-weight:400;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:.92rem}
+.bar .track{height:12px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--sc)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.day{aspect-ratio:1;border-radius:6px;background:var(--sunk);font-size:.62rem;display:grid;place-items:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.day.on{background:var(--rose);color:var(--rose-ink);font-weight:700}
+.weak{display:flex;flex-direction:column;gap:6px}
+.weak div{display:flex;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 12px;gap:10px}
+.series{display:flex;flex-direction:column;gap:8px}
+.series button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--bg);border-radius:14px;padding:10px 12px}
+.series .no{font-family:var(--f-drama);font-size:1.4rem;color:var(--rose);text-align:center}
+.series button:disabled{opacity:.5}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.onb{display:flex;flex-direction:column;gap:18px}
+.onb .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+.onb .hero .av{width:190px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line)}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--rose)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button{padding:8px 14px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-weight:700;font-size:.9rem}
+.pills button[aria-pressed="true"]{background:var(--rose);color:var(--rose-ink);border-color:var(--rose)}
+
+@media (max-width:560px){
+  h1{font-size:1.55rem}
+  .hero{grid-template-columns:92px minmax(0,1fr);align-items:start;gap:12px;padding:16px}
+  .hero .av{width:92px;border-radius:14px}
+  .hero h2{font-size:1.4rem}
+  .hero .prev{font-size:.88rem}
+  .cta{font-size:1.02rem;padding:11px 18px}
+  .opts{grid-template-columns:1fr}
+  .qtext{font-size:1.15rem}
+  .studio-top{grid-template-columns:130px minmax(0,1fr)}
+  .bar{grid-template-columns:96px minmax(0,1fr) 64px}
+  .duo{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app">
+  <section id="v-onb" hidden></section>
+  <section id="v-home" hidden></section>
+  <section id="v-quiz" hidden></section>
+  <section id="v-done" hidden></section>
+  <section id="v-ep" hidden></section>
+  <section id="v-studio" hidden></section>
+  <section id="v-dance" hidden></section>
+  <section id="v-series" hidden></section>
+  <section id="v-parent" hidden></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/*@@BANKS@@*/
+
+/* ===================== HELPERS ===================== */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const fmtD = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = () => fmtD(new Date());
+function addDays(s,n){ const d=new Date(s+"T00:00:00"); d.setDate(d.getDate()+n); return fmtD(d); }
+const rnd = (a,b) => a+Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = (c,a) => a ? Math.round(100*c/a) : 0;
+const gcd = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };
+function bump(obj,k,ok){ const v=obj[k]||(obj[k]={a:0,c:0}); v.a++; if(ok) v.c++; }
+function toast(msg,ms){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,ms||2000); }
+const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ICON = {
+  fire:`<svg class="ic-fire" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.3.9 2.3 2 2.3 1.4 0 2.2-1.2 2-3 2.4 1.7 3.5 4.3 3.5 6.7A6 6 0 0 1 12 22a6 6 0 0 1-6-6.5C6 10 12 7.5 12 2Z"/></svg>`,
+  spark:`<svg class="ic-spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.3 6.6 6.7 2.4-6.7 2.4L12 19.5l-2.3-6.6L3 10.5l6.7-2.4L12 1.5Zm7 13l1 2.7 2.7 1-2.7 1-1 2.8-1-2.8-2.7-1 2.7-1 1-2.7Z"/></svg>`,
+  crown:`<svg class="ic-crown" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7Zm2.5 13.5h13V22h-13z"/></svg>`
+};
+
+/* ===================== STATE ===================== */
+const KEY = "spotlight-v1";
+const DEF = {onb:false,name:"Bintang",pin:"",sound:true,lang:"bm",daily:15,goalDays:20,reward:"Palet eyeshadow baharu",days:0,
+  sp:0,earned:0,streak:0,bestStreak:0,lastMission:null,freezeWk:null,items:{},topic:{},log:{},
+  ep:0,watched:0,choice:{},traits:{berani:0,setia:0,kreatif:0},crowns:0,wk:{},danceDay:null,danceBest:0,bestCombo:0,
+  look:{skin:"s2",hair:"lurus",hc:"hitam",tc:"rose",lips:"nude",shadow:"none",liner:"none",blush:"peach",outfit:"kurung",oc:"lilac",acc:"none",stage:"pentas"},own:{}};
+function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const o=JSON.parse(r), d=JSON.parse(JSON.stringify(DEF)); const m=Object.assign(d,o); m.look=Object.assign({},DEF.look,o.look||{}); m.traits=Object.assign({},DEF.traits,o.traits||{}); return m; } }catch(e){} return JSON.parse(JSON.stringify(DEF)); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = load();
+
+/* ===================== WARDROBE ===================== */
+const CAT = [
+ {k:"hair",l:"Rambut & tudung",items:[
+   {id:"lurus",l:"Lurus panjang",p:0},{id:"bob",l:"Bob",p:0},{id:"ekor",l:"Ekor kuda",p:0},{id:"sanggul",l:"Sanggul",p:40},{id:"kerinting",l:"Kerinting",p:60},
+   {id:"bawal",l:"Tudung bawal",p:0,tud:1},{id:"shawl",l:"Shawl",p:0,tud:1},{id:"sarung",l:"Tudung sarung",p:30,tud:1},{id:"lilit",l:"Shawl lilit",p:60,tud:1}]},
+ {k:"hc",l:"Warna rambut",hairOnly:1,items:[
+   {id:"hitam",l:"Hitam",c:"#1F1715",p:0},{id:"coklat",l:"Coklat",c:"#4B2C1C",p:0},{id:"perang",l:"Perang",c:"#8B5A32",p:30},{id:"burgundy",l:"Burgundy",c:"#6E1F36",p:40},
+   {id:"blonde",l:"Madu",c:"#C99A55",p:50},{id:"pink",l:"Pink pastel",c:"#F2A3C4",p:80},{id:"lilac",l:"Lilac",c:"#B49BEE",p:80},{id:"ombre",l:"Ombre ungu",c:"#1F1715",c2:"#B66BE0",p:120}]},
+ {k:"tc",l:"Warna tudung",tudOnly:1,items:[
+   {id:"rose",l:"Dusty rose",c:"#D8A1AE",p:0},{id:"cream",l:"Krim",c:"#EADCC6",p:0},{id:"hitam",l:"Hitam",c:"#24202A",p:0},{id:"sage",l:"Sage",c:"#9DB59A",p:30},
+   {id:"navy",l:"Navy",c:"#283A63",p:30},{id:"lilac",l:"Lilac",c:"#BFA8E6",p:40},{id:"mocha",l:"Mocha",c:"#8E6B58",p:40},{id:"maroon",l:"Maroon",c:"#7A2537",p:50},{id:"corak",l:"Corak bunga",c:"#F3D4DE",c2:"#C2436F",p:100}]},
+ {k:"skin",l:"Ton kulit",items:[
+   {id:"s1",l:"Cerah",c:"#F6D8C3",p:0},{id:"s2",l:"Sederhana",c:"#EBBE9E",p:0},{id:"s3",l:"Sawo",c:"#D49C76",p:0},{id:"s4",l:"Sawo matang",c:"#B67A50",p:0},{id:"s5",l:"Gelap",c:"#8A5636",p:0},{id:"s6",l:"Gelap pekat",c:"#5E3822",p:0}]},
+ {k:"lips",l:"Bibir",items:[
+   {id:"nude",l:"Nude",c:"#C98B7E",p:0},{id:"pink",l:"Pink lembut",c:"#E58AA6",p:0},{id:"coral",l:"Koral",c:"#EE7A62",p:30},{id:"ros",l:"Merah ros",c:"#C7304F",p:40},
+   {id:"berry",l:"Berry",c:"#8E2450",p:40},{id:"gloss",l:"Lip gloss",c:"#F08FB0",gloss:1,p:60},{id:"plum",l:"Plum",c:"#6E2B5E",p:60}]},
+ {k:"shadow",l:"Pembayang mata",items:[
+   {id:"none",l:"Tiada",p:0},{id:"coklat",l:"Coklat",c:"#A9745A",p:0},{id:"pink",l:"Pink",c:"#E68FB4",p:30},{id:"peach",l:"Peach",c:"#F2A57E",p:30},
+   {id:"emas",l:"Emas berkilau",c:"#E3B04B",shine:1,p:60},{id:"lilac",l:"Lilac",c:"#B49BEE",p:50},{id:"smokey",l:"Smokey",c:"#4A3A48",p:70},{id:"pelangi",l:"Pelangi",c:"#F08FB0",c2:"#7FB6F5",shine:1,p:140}]},
+ {k:"liner",l:"Eyeliner",items:[{id:"none",l:"Natural",p:0},{id:"nipis",l:"Nipis",p:0},{id:"wing",l:"Winged",p:40},{id:"glitter",l:"Wing glitter",p:90}]},
+ {k:"blush",l:"Pemerah pipi",items:[{id:"none",l:"Tiada",p:0},{id:"peach",l:"Peach",c:"#F29B82",p:0},{id:"pink",l:"Pink",c:"#EE84A4",p:0},{id:"berry",l:"Berry",c:"#C24A6E",p:30},{id:"kilau",l:"Berkilau",c:"#F5A3B5",shine:1,p:60}]},
+ {k:"outfit",l:"Pakaian",items:[
+   {id:"kurung",l:"Kurung moden",p:0},{id:"tee",l:"T-shirt",p:0},{id:"hoodie",l:"Hoodie",p:50},{id:"denim",l:"Jaket denim",p:80},{id:"blazer",l:"Blazer",p:90},
+   {id:"varsity",l:"Jaket crew tarian",p:120},{id:"gaun",l:"Gaun gala",p:160},{id:"kostum",l:"Kostum labuci",p:220}]},
+ {k:"oc",l:"Warna pakaian",items:[
+   {id:"lilac",l:"Lilac",c:"#B9A2EA",p:0},{id:"pink",l:"Pink",c:"#F1A7C3",p:0},{id:"putih",l:"Putih",c:"#F4F0F2",p:0},{id:"hitam",l:"Hitam",c:"#26212B",p:0},
+   {id:"sage",l:"Sage",c:"#9DB59A",p:30},{id:"kuning",l:"Kuning mentega",c:"#F4D77E",p:30},{id:"merah",l:"Merah",c:"#C9293F",p:40},{id:"biru",l:"Biru",c:"#4D74C9",p:40},{id:"emas",l:"Emas",c:"#D9A93A",p:80}]},
+ {k:"acc",l:"Aksesori",items:[
+   {id:"none",l:"Tiada",p:0},{id:"reben",l:"Reben",p:30},{id:"subang",l:"Subang / kerongsang",p:40},{id:"klip",l:"Klip bintang",p:50},{id:"cermin",l:"Cermin mata",p:50},
+   {id:"headphone",l:"Headphone",p:80},{id:"tiara",l:"Tiara",p:180}]},
+ {k:"stage",l:"Latar",items:[
+   {id:"pentas",l:"Pentas",p:0},{id:"runway",l:"Runway",p:60},{id:"sakura",l:"Sakura",p:90},{id:"neon",l:"Neon",p:90},{id:"kl",l:"Malam KL",p:120},{id:"galaksi",l:"Galaksi",p:160}]}
+];
+const catOf = k => CAT.find(c=>c.k===k);
+const itemOf = (k,id) => (catOf(k).items.find(i=>i.id===id) || catOf(k).items[0]);
+const owns = (k,id) => itemOf(k,id).p===0 || !!S.own[k+":"+id];
+const isTud = look => !!itemOf("hair",look.hair).tud;
+
+let AVN = 0;
+function avatarSVG(L, opt){
+  opt = opt||{}; const u = "a"+(AVN++);
+  const skin=itemOf("skin",L.skin).c, sh=shade(skin,-0.16), hcI=itemOf("hc",L.hc), hc=hcI.c, tcI=itemOf("tc",L.tc), tc=tcI.c;
+  const oc=itemOf("oc",L.oc).c, lipI=itemOf("lips",L.lips), shI=itemOf("shadow",L.shadow), blI=itemOf("blush",L.blush);
+  const tud=isTud(L), hair=L.hair, out=L.outfit, acc=L.acc;
+  const brow = tud ? "#3A2419" : shade(hc,-0.25);
+  const hairFill = hcI.c2 ? `url(#${u}hg)` : hc;
+  const tudFill = tcI.c2 ? `url(#${u}tp)` : tc;
+  const vb = opt.face ? "52 58 96 96" : "0 0 200 220";
+  let d = `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(opt.label||"Avatar")}"><defs>
+    <linearGradient id="${u}hg" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${hc}"/><stop offset="1" stop-color="${hcI.c2||hc}"/></linearGradient>
+    <pattern id="${u}tp" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${tc}"/><circle cx="4" cy="4" r="2.4" fill="${tcI.c2||tc}"/><circle cx="12" cy="12" r="1.8" fill="${tcI.c2||tc}" opacity=".7"/></pattern>
+    <pattern id="${u}sq" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${oc}"/><circle cx="2" cy="2" r="1.6" fill="#fff" opacity=".55"/><circle cx="6" cy="6" r="1.6" fill="${shade(oc,-0.2)}"/></pattern>
+    <radialGradient id="${u}bl"><stop offset="0" stop-color="${blI.c||"#000"}" stop-opacity=".55"/><stop offset="1" stop-color="${blI.c||"#000"}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${u}es" x1="0" x2="1"><stop offset="0" stop-color="${shI.c||"#000"}"/><stop offset="1" stop-color="${shI.c2||shI.c||"#000"}"/></linearGradient>
+  </defs>`;
+  d += stageSVG(L.stage, u);
+  // hair behind
+  if(!tud){
+    if(hair==="lurus") d+=`<path d="M58 104C54 50 146 50 142 104L152 200Q100 214 48 200Z" fill="${hairFill}"/>`;
+    if(hair==="bob") d+=`<path d="M56 104C52 50 148 50 144 104L148 152Q100 164 52 152Z" fill="${hairFill}"/>`;
+    if(hair==="ekor") d+=`<path d="M62 100C60 54 140 54 138 100Z" fill="${hairFill}"/><path d="M132 70C176 76 174 156 152 186C162 140 152 100 126 86Z" fill="${hairFill}"/>`;
+    if(hair==="sanggul") d+=`<circle cx="100" cy="50" r="19" fill="${hairFill}"/><path d="M62 100C60 54 140 54 138 100Z" fill="${hairFill}"/>`;
+    if(hair==="kerinting"){ for(let a=0;a<=22;a++){ const t=Math.PI*(0.92+a*0.055); const x=100+56*Math.cos(t)*1.0, y=118+70*Math.sin(t)*(Math.sin(t)<0?1:0.95); d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${hairFill}"/>`; } d+=`<ellipse cx="100" cy="108" rx="52" ry="58" fill="${hairFill}"/>`; }
+  }
+  // neck + outfit
+  d += `<path d="M88 136h24v38q-12 8-24 0Z" fill="${sh}"/>`;
+  d += outfitSVG(out, oc, u, tud);
+  // tudung outer
+  if(tud){
+    const outer = {
+      bawal:"M100 44C148 44 160 86 156 130L178 220H22L44 130C40 86 52 44 100 44Z",
+      shawl:"M100 44C148 44 160 86 156 130C168 160 176 190 180 220H20C24 190 32 160 44 130C40 86 52 44 100 44Z",
+      sarung:"M100 44C150 44 162 92 158 140C170 168 172 196 170 220H30C28 196 30 168 42 140C38 92 50 44 100 44Z",
+      lilit:"M100 42C152 42 164 90 160 134C170 160 174 190 176 220H24C26 190 30 160 40 134C36 90 48 42 100 42Z"}[hair];
+    d += `<path d="${outer}" fill="${tudFill}"/>`;
+    if(hair==="bawal") d += `<path d="M62 150L100 214L138 150" fill="none" stroke="${shade(tc,-0.18)}" stroke-width="2.5" opacity=".7"/>`;
+    if(hair==="shawl") d += `<path d="M56 150C86 196 140 186 172 214M150 132C164 164 160 196 150 220" fill="none" stroke="${shade(tc,-0.18)}" stroke-width="2.5" opacity=".7"/>`;
+    if(hair==="sarung") d += `<path d="M48 168Q100 196 152 168" fill="none" stroke="${shade(tc,-0.18)}" stroke-width="2.5" opacity=".6"/>`;
+    if(hair==="lilit") d += `<path d="M58 92C80 60 140 60 150 104M48 150C80 186 136 182 166 150M60 182C96 204 140 200 168 186" fill="none" stroke="${shade(tc,-0.2)}" stroke-width="3" opacity=".75"/>`;
+  } else {
+    d += `<ellipse cx="64" cy="112" rx="6" ry="9" fill="${skin}"/><ellipse cx="136" cy="112" rx="6" ry="9" fill="${skin}"/>`;
+  }
+  // face
+  d += `<ellipse cx="100" cy="108" rx="36" ry="44" fill="${skin}"/>`;
+  if(tud) d += `<path d="M60 104C58 56 142 56 140 104C134 80 66 80 60 104Z" fill="${tudFill}"/><ellipse cx="100" cy="109" rx="38" ry="46" fill="none" stroke="${tudFill}" stroke-width="5"/>`;
+  // blush
+  if(blI.c) d += `<circle cx="78" cy="122" r="11" fill="url(#${u}bl)"/><circle cx="122" cy="122" r="11" fill="url(#${u}bl)"/>`;
+  if(blI.shine) d += `<circle cx="80" cy="119" r="1.2" fill="#fff"/><circle cx="76" cy="124" r=".9" fill="#fff"/><circle cx="120" cy="119" r="1.2" fill="#fff"/><circle cx="124" cy="124" r=".9" fill="#fff"/>`;
+  // eyes (left side, then mirrored)
+  let eye = "";
+  if(shI.c) eye += `<path d="M71 106Q84 93 97 106Q84 101 71 106Z" fill="${shI.c2?`url(#${u}es)`:shI.c}" opacity=".85"/>`;
+  if(shI.shine) eye += `<circle cx="80" cy="101" r="1" fill="#fff"/><circle cx="88" cy="100.5" r=".8" fill="#fff"/>`;
+  eye += `<path d="M74 108Q84 100 94 108Q84 114 74 108Z" fill="#fff"/><circle cx="84" cy="107.6" r="4.6" fill="#3B2416"/><circle cx="84" cy="107.6" r="2" fill="#120906"/><circle cx="85.6" cy="106" r="1.3" fill="#fff"/>`;
+  const lw = L.liner==="none" ? 1.5 : 2.4;
+  eye += `<path d="M73 107.6Q84 99 95 107.6" fill="none" stroke="#24140F" stroke-width="${lw}" stroke-linecap="round"/>`;
+  eye += `<path d="M75 105.2l-2.4-2.6M78 103.4l-1.6-3M81.5 102.3l-.8-3.1" stroke="#24140F" stroke-width="1" stroke-linecap="round"/>`;
+  if(L.liner==="wing"||L.liner==="glitter") eye += `<path d="M74 107.4L67 102.6L76 105.6Z" fill="#24140F"/>`;
+  if(L.liner==="glitter") eye += `<circle cx="70" cy="103.5" r="1" fill="#FFD873"/><circle cx="73" cy="104.6" r=".8" fill="#FFD873"/><circle cx="77" cy="104" r=".7" fill="#fff"/>`;
+  eye += `<path d="M73 95Q84 88.5 95 94" fill="none" stroke="${brow}" stroke-width="2.6" stroke-linecap="round"/>`;
+  d += eye + `<g transform="translate(200 0) scale(-1 1)">${eye}</g>`;
+  // nose, lips
+  d += `<path d="M100 112Q96.5 121 101.5 123" fill="none" stroke="${sh}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const lc = lipI.c;
+  d += `<path d="M90 131Q95 127 100 129.5Q105 127 110 131Q100 133.5 90 131Z" fill="${shade(lc,-0.1)}"/><path d="M90 131Q100 133.5 110 131Q105 139.5 100 139.5Q95 139.5 90 131Z" fill="${lc}"/>`;
+  if(lipI.gloss) d += `<ellipse cx="103" cy="135" rx="3.4" ry="1.3" fill="#fff" opacity=".7"/>`;
+  // fringe
+  if(!tud){
+    if(hair==="kerinting") d += `<path d="M62 100C58 60 142 60 138 100C130 84 118 80 112 86C104 76 92 80 86 88C78 82 66 88 62 100Z" fill="${hairFill}"/>`;
+    else d += `<path d="M62 100C60 56 140 56 138 100C134 80 116 70 98 74C84 78 70 86 62 100Z" fill="${hairFill}"/>`;
+  }
+  d += accSVG(acc, tud, L);
+  d += `</svg>`;
+  return d;
+}
+function outfitSVG(o, c, u, tud){
+  const base = `M22 220C24 184 56 166 100 166C144 166 176 184 178 220Z`;
+  const dk = shade(c,-0.22), lt = shade(c,0.25);
+  if(o==="kurung") return `<path d="${base}" fill="${c}"/><path d="M84 168Q100 186 116 168" fill="none" stroke="${dk}" stroke-width="2.5"/><path d="M100 184V220" stroke="${dk}" stroke-width="1.5" opacity=".5"/><circle cx="100" cy="192" r="2.4" fill="#E9C46A"/>`;
+  if(o==="tee") return `<path d="${base}" fill="${c}"/><path d="M84 167Q100 180 116 167" fill="none" stroke="${dk}" stroke-width="3"/><path d="M100 194l3.5 7.5 8 .7-6 5.3 1.8 7.8-7.3-4.2-7.3 4.2 1.8-7.8-6-5.3 8-.7Z" fill="${lt}"/>`;
+  if(o==="hoodie") return `<path d="M60 176C62 156 138 156 140 176Q100 196 60 176Z" fill="${dk}"/><path d="${base}" fill="${c}"/><path d="M70 178Q100 200 130 178" fill="none" stroke="${dk}" stroke-width="4"/><path d="M92 186v20M108 186v20" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M70 206H130" stroke="${dk}" stroke-width="2" opacity=".5"/>`;
+  if(o==="denim") return `<path d="${base}" fill="#4C6FA8"/><path d="M86 168L100 220L114 168Q100 174 86 168Z" fill="${c}"/><path d="M86 168L72 196L84 200M114 168L128 196L116 200" fill="none" stroke="#C9D7EE" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M46 200h26M128 200h26" stroke="#2F4E80" stroke-width="2"/>`;
+  if(o==="blazer") return `<path d="${base}" fill="${c}"/><path d="M88 168L100 210L112 168Z" fill="#F7F3F5"/><path d="M88 168L76 196L94 196L100 210ZM112 168L124 196L106 196L100 210Z" fill="${dk}"/><circle cx="100" cy="214" r="2.4" fill="#E9C46A"/>`;
+  if(o==="varsity") return `<path d="${base}" fill="${c}"/><path d="M22 220C24 196 36 182 52 175L60 220ZM178 220C176 196 164 182 148 175L140 220Z" fill="#F4F0F2"/><path d="M84 167Q100 182 116 167" fill="none" stroke="#F4F0F2" stroke-width="5"/><text x="122" y="206" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="22" fill="#F4F0F2">S</text>`;
+  if(o==="gaun") return `<path d="${base}" fill="${c}"/><path d="M78 168Q100 190 122 168" fill="none" stroke="${lt}" stroke-width="4"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${60+i*10}" cy="${200+(i%2)*8}" r="1.6" fill="#fff" opacity=".85"/>`).join("")}<path d="M90 176q10 6 20 0" stroke="#E9C46A" stroke-width="2" fill="none"/>`;
+  if(o==="kostum") return `<path d="${base}" fill="url(#${u}sq)"/><path d="M30 196C40 178 56 170 70 168L64 184ZM170 196C160 178 144 170 130 168L136 184Z" fill="#E9C46A"/><path d="M84 168Q100 184 116 168" fill="none" stroke="#E9C46A" stroke-width="3"/>`;
+  return `<path d="${base}" fill="${c}"/>`;
+}
+function accSVG(a, tud, L){
+  if(a==="reben") return tud ? `<path d="M124 70l14-10v20Zm0 0l-12-10v20Z" fill="#E0559B"/><circle cx="124" cy="70" r="3" fill="#B8336F"/>` : `<path d="M128 66l16-11v22Zm0 0l-14-11v22Z" fill="#E0559B"/><circle cx="128" cy="66" r="3.4" fill="#B8336F"/>`;
+  if(a==="subang") return tud ? `<circle cx="100" cy="166" r="6" fill="#E9C46A" stroke="#B9902F" stroke-width="1.5"/><circle cx="100" cy="166" r="2.2" fill="#fff"/>` : `<circle cx="64" cy="126" r="5" fill="none" stroke="#E9C46A" stroke-width="2"/><circle cx="136" cy="126" r="5" fill="none" stroke="#E9C46A" stroke-width="2"/>`;
+  if(a==="klip"){ const st=(x,y,r)=>{ let p=""; for(let i=0;i<10;i++){ const R=i%2?r*0.45:r, t=-Math.PI/2+i*Math.PI/5; p+=(i?"L":"M")+(x+R*Math.cos(t)).toFixed(1)+" "+(y+R*Math.sin(t)).toFixed(1); } return `<path d="${p}Z" fill="#FFD25E" stroke="#D9A21E" stroke-width=".8"/>`; }; return st(70,80,7)+st(80,70,5); }
+  if(a==="cermin") return `<g fill="rgba(255,255,255,.18)" stroke="#2A1A2E" stroke-width="2.2"><circle cx="84" cy="108" r="11"/><circle cx="116" cy="108" r="11"/></g><path d="M95 107q5-3 10 0M73 106l-9-3M127 106l9-3" fill="none" stroke="#2A1A2E" stroke-width="2"/>`;
+  if(a==="headphone") return `<path d="M58 112C56 40 144 40 142 112" fill="none" stroke="#2A1A2E" stroke-width="7" stroke-linecap="round"/><rect x="48" y="100" width="16" height="28" rx="7" fill="#E0559B"/><rect x="136" y="100" width="16" height="28" rx="7" fill="#E0559B"/>`;
+  if(a==="tiara") return `<path d="M70 64L77 50L86 59L100 42L114 59L123 50L130 64Q100 56 70 64Z" fill="#F2C94C" stroke="#C99A1E" stroke-width="1.2"/><circle cx="100" cy="53" r="3.4" fill="#E0559B"/><circle cx="80" cy="58" r="2" fill="#7FB6F5"/><circle cx="120" cy="58" r="2" fill="#7FB6F5"/>`;
+  return "";
+}
+function stageSVG(s,u){
+  if(s==="runway") return `<rect width="200" height="220" fill="#E9DDF6"/><path d="M70 220L92 0H108L130 220Z" fill="#fff" opacity=".7"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${80-i*2}" cy="${40+i*34}" r="2.4" fill="#FFCF5C"/><circle cx="${120+i*2}" cy="${40+i*34}" r="2.4" fill="#FFCF5C"/>`).join("")}`;
+  if(s==="sakura") return `<rect width="200" height="220" fill="#FBD9E5"/>${[[20,30],[170,24],[40,150],[176,120],[150,190],[24,90],[100,14]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#F6A6C1"><circle r="5" cx="0" cy="-5"/><circle r="5" cx="5" cy="0"/><circle r="5" cx="0" cy="5"/><circle r="5" cx="-5" cy="0"/><circle r="2.6" fill="#FFE1EC"/></g>`).join("")}`;
+  if(s==="neon") return `<rect width="200" height="220" fill="#160822"/><circle cx="100" cy="100" r="80" fill="none" stroke="#FF4F98" stroke-width="4" opacity=".85"/><circle cx="100" cy="100" r="92" fill="none" stroke="#39D5E0" stroke-width="2.5" opacity=".7"/>`;
+  if(s==="kl") return `<defs><linearGradient id="${u}kl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1550"/><stop offset="1" stop-color="#E86A7F"/></linearGradient></defs><rect width="200" height="220" fill="url(#${u}kl)"/><g fill="#1A0D2E" opacity=".9"><rect x="0" y="150" width="26" height="70"/><rect x="150" y="140" width="22" height="80"/><rect x="174" y="160" width="26" height="60"/><path d="M14 220V96l6-14 6 14v124ZM180 220V96l6-14 6 14v124Z"/><rect x="26" y="132" width="10" height="4"/></g>`;
+  if(s==="galaksi") return `<defs><radialGradient id="${u}gx" cx=".3" cy=".3"><stop offset="0" stop-color="#5B2C8F"/><stop offset="1" stop-color="#0B0620"/></radialGradient></defs><rect width="200" height="220" fill="url(#${u}gx)"/>${[[20,20],[160,30],[180,90],[30,120],[60,40],[140,160],[176,190],[12,180],[110,16]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.2:2}" fill="#fff"/>`).join("")}<ellipse cx="160" cy="50" rx="22" ry="5" fill="none" stroke="#F6C1E0" stroke-width="1.5" transform="rotate(-18 160 50)"/><circle cx="160" cy="50" r="10" fill="#F6C1E0"/>`;
+  return `<defs><radialGradient id="${u}sp" cx=".5" cy=".1" r=".9"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".55"/><stop offset=".6" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient></defs><rect width="200" height="220" fill="#5A1230"/><path d="M0 0h34v220H0ZM166 0h34v220h-34Z" fill="#7A1A3F"/><path d="M10 0v220M22 0v220M178 0v220M190 0v220" stroke="#4A0E28" stroke-width="3"/><rect width="200" height="220" fill="url(#${u}sp)"/>`;
+}
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const t=f<0?0:255, p=Math.abs(f); r=Math.round((t-r)*p+r); g=Math.round((t-g)*p+g); b=Math.round((t-b)*p+b); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+
+/* ===================== SUBJECTS ===================== */
+const BANK = {bm:BANK_BM, bi:BANK_BI, pi:BANK_PI, sn:BANK_SN, sj:BANK_SJ};
+const SUBJ = {
+  mat:{bm:"Matematik",en:"Mathematics",short:"Mat",c:"var(--c-mat)"},
+  bm:{bm:"Bahasa Melayu",en:"Bahasa Melayu",short:"BM",c:"var(--c-bm)"},
+  bi:{bm:"English",en:"English",short:"BI",c:"var(--c-bi)"},
+  pi:{bm:"Pendidikan Islam",en:"Pendidikan Islam",short:"PI",c:"var(--c-pi)"},
+  sn:{bm:"Sains",en:"Science",short:"Sn",c:"var(--c-sn)"},
+  sj:{bm:"Sejarah",en:"Sejarah",short:"Sej",c:"var(--c-sj)"}
+};
+const KEYS = ["mat","bm","bi","pi","sn","sj"];
+const PLAN = {10:[3,2,1,1,1,2],15:[4,2,2,2,2,3],20:[5,3,3,3,3,3]};
+const TLM = {integer:["Integer","Integers"],tertib:["Tertib operasi","Order of operations"],pecahan:["Pecahan","Fractions"],perpuluhan:["Perpuluhan","Decimals"],faktor:["Faktor & gandaan","Factors & multiples"],kuasa:["Kuasa & punca kuasa","Squares & cubes"],nisbah:["Nisbah & kadar","Ratio & rates"],algebra:["Ungkapan algebra","Algebraic expressions"],persamaan:["Persamaan linear","Linear equations"],ketaksamaan:["Ketaksamaan linear","Linear inequalities"],sudut:["Garis & sudut","Lines & angles"],poligon:["Poligon","Polygons"],luas:["Perimeter & luas","Perimeter & area"],set:["Set","Sets"],data:["Pengendalian data","Data handling"],pythagoras:["Teorem Pythagoras","Pythagoras' theorem"]};
+const TLS = {mat:TLM, bm:TL_BM, bi:TL_BI, pi:TL_PI, sn:TL_SN, sj:TL_SJ};
+const EN = s => (S.lang==="en" && (s==="mat"||s==="sn"));
+const T = (bm,en) => S.lang==="en" ? en : bm;
+const sname = k => S.lang==="en" ? SUBJ[k].en : SUBJ[k].bm;
+function tlabel(s,t){ const v=(TLS[s]||{})[t]; if(!v) return t; return Array.isArray(v) ? v[EN(s)?1:0] : v; }
+
+/* ===================== MATHS GENERATORS (Tingkatan 1 KSSM) ===================== */
+const N = n => n<0 ? "−"+Math.abs(n) : String(n);
+const fr = (n,d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+function mixed(n,d){ const g=gcd(n,d); n/=g; d/=g; if(d===1) return String(n); if(n>d) return `${Math.floor(n/d)} ${fr(n%d,d)}`; return fr(n,d); }
+const RM = v => "RM" + v.toFixed(2);
+const GIRLS = ["Aina","Mei Xin","Kavitha","Sofea","Hana","Nurul","Jia Yi","Priya","Alya"];
+function opts(correct, cands, near){
+  const set=[correct];
+  for(const c of cands){ if(set.length>=4) break; if(c!==undefined && c!==null && !set.includes(c)) set.push(c); }
+  let g=0; while(set.length<4 && g++<60){ const c=near(); if(!set.includes(c)) set.push(c); }
+  return set;
+}
+const numOpts = (ans, cands, step) => opts(N(ans), cands.map(N), ()=>N(ans + rnd(-4,4)*(step||1)));
+const GEN = {
+  integer(){
+    const v=rnd(0,3);
+    if(v===0){ const a=-rnd(3,25), b=rnd(2,25), c=a+b; return {id:`i0:${a}:${b}`, q:`${N(a)} + ${b} = ?`, o:numOpts(c,[-c,a-b,c+2]), x:T(`Mula di ${N(a)} pada garis nombor, gerak ${b} ke kanan → ${N(c)}.`,`Start at ${N(a)} on the number line, move ${b} right → ${N(c)}.`)}; }
+    if(v===1){ const a=rnd(2,18), b=rnd(2,18), c=a+b; return {id:`i1:${a}:${b}`, q:`${a} − (${N(-b)}) = ?`, o:numOpts(c,[a-b,-c,b-a]), x:T(`Tolak negatif = tambah: ${a} + ${b} = ${c}.`,`Minus a negative = plus: ${a} + ${b} = ${c}.`)}; }
+    if(v===2){ const a=-rnd(2,12), b=rnd(2,9), c=a*b; return {id:`i2:${a}:${b}`, q:`(${N(a)}) × ${b} = ?`, o:numOpts(c,[-c,a+b,c-b]), x:T(`Negatif × positif = negatif. ${Math.abs(a)} × ${b} = ${Math.abs(c)}, jadi ${N(c)}.`,`Negative × positive = negative, so ${N(c)}.`)}; }
+    const a=rnd(2,9), b=rnd(2,9); return {id:`i3:${a}:${b}`, q:`(${N(-a*b)}) ÷ (${N(-b)}) = ?`, o:numOpts(a,[-a,b,-b]), x:T(`Negatif ÷ negatif = positif → ${a}.`,`Negative ÷ negative = positive → ${a}.`)};
+  },
+  tertib(){
+    const a=rnd(2,20), b=rnd(2,9), c=rnd(2,9), v=rnd(0,1);
+    if(v===0){ const ans=a+b*c; return {id:`t0:${a}:${b}:${c}`, q:`${a} + ${b} × ${c} = ?`, o:numOpts(ans,[(a+b)*c,a*b+c,a+b+c]), x:T(`Darab dulu, baru tambah: ${b}×${c}=${b*c}, + ${a} = ${ans}.`,`Multiply first, then add: ${b}×${c}=${b*c}, + ${a} = ${ans}.`)}; }
+    const ans=(a+b)*c; return {id:`t1:${a}:${b}:${c}`, q:`(${a} + ${b}) × ${c} = ?`, o:numOpts(ans,[a+b*c,a*b+c,ans+c]), x:T(`Kurungan dulu: ${a}+${b}=${a+b}, × ${c} = ${ans}.`,`Brackets first: ${a}+${b}=${a+b}, × ${c} = ${ans}.`)};
+  },
+  pecahan(){
+    const v=rnd(0,1);
+    if(v===0){
+      const ds=[2,3,4,5,6,8,10,12]; let d1=pick(ds), d2=pick(ds); while(d2===d1) d2=pick(ds);
+      const n1=rnd(1,d1-1), n2=rnd(1,d2-1), D=d1*d2/gcd(d1,d2), Nn=n1*D/d1+n2*D/d2;
+      const right=mixed(Nn,D), w1=mixed(n1+n2,d1+d2), w2=mixed(Nn+1,D), w3=mixed(Math.max(1,Nn-1),D);
+      return {id:`f0:${n1}/${d1}+${n2}/${d2}`, q:`${fr(n1,d1)} + ${fr(n2,d2)} = ?`, o:opts(right,[w1,w2,w3,mixed(n1*n2,d1*d2)],()=>mixed(Nn+rnd(2,5),D)), x:T(`Samakan penyebut dulu (${D}), baru tambah pengangka. Ringkaskan jika boleh.`,`Make a common denominator (${D}) first, then add the numerators. Simplify.`)};
+    }
+    const d=pick([3,4,5,8]), n=rnd(1,d-1), k=rnd(3,9), tot=d*k, ans=n*k, nm=pick(GIRLS);
+    return {id:`f1:${n}/${d}:${tot}`, q:T(`Kelab drama ada ${tot} ahli. ${fr(n,d)} daripada mereka berlakon di pentas, yang lain kru belakang tabir. Berapa orang berlakon?`,`The drama club has ${tot} members. ${fr(n,d)} of them act on stage; the rest are backstage crew. How many act?`), o:numOpts(ans,[tot-ans,k,ans+d]), x:T(`${tot} ÷ ${d} = ${k}, × ${n} = ${ans}.`,`${tot} ÷ ${d} = ${k}, × ${n} = ${ans}.`)};
+  },
+  perpuluhan(){
+    const v=rnd(0,1);
+    if(v===0){ const p=rnd(890,2490)/100, k=rnd(2,4), t=Math.round(p*k*100)/100, item=pick([T("lipstik","lipsticks"),T("pengilat kuku","nail polishes"),T("klip rambut","hair clips"),T("palet mini","mini palettes")]);
+      return {id:`d0:${p}:${k}`, q:T(`${pick(GIRLS)} beli ${k} ${item} berharga ${RM(p)} setiap satu. Berapa jumlah harga?`,`${pick(GIRLS)} buys ${k} ${item} at ${RM(p)} each. What is the total?`), o:opts(RM(t),[RM(t-1),RM(t+0.1),RM(p+k)],()=>RM(t+rnd(-5,5)/10)), x:T(`${RM(p)} × ${k} = ${RM(t)}.`,`${RM(p)} × ${k} = ${RM(t)}.`)}; }
+    const x=rnd(1000,9999)/1000, ans=(Math.round(x*100)/100).toFixed(2);
+    return {id:`d1:${x}`, q:T(`Bundarkan ${x.toFixed(3)} kepada dua tempat perpuluhan.`,`Round ${x.toFixed(3)} to two decimal places.`), o:opts(ans,[x.toFixed(3).slice(0,4), (Math.round(x*10)/10).toFixed(1), (Math.floor(x*100)/100+0.01).toFixed(2), (Math.floor(x*100)/100).toFixed(2)],()=>(Math.round(x*100)/100+rnd(-3,3)/100).toFixed(2)), x:T(`Lihat digit ketiga: ${x.toFixed(3)[4]} → ${+x.toFixed(3)[4]>=5?"bundar naik":"kekal"}.`,`Look at the third digit: ${x.toFixed(3)[4]} → ${+x.toFixed(3)[4]>=5?"round up":"stays"}.`)};
+  },
+  faktor(){
+    const v=rnd(0,1);
+    if(v===0){ const g=rnd(2,9); let m1=rnd(2,7), m2=rnd(2,7); while(gcd(m1,m2)!==1||m1===m2){ m1=rnd(2,7); m2=rnd(2,7); } const a=g*m1, b=g*m2;
+      return {id:`h0:${a}:${b}`, q:T(`Cari faktor sepunya terbesar (FSTB) bagi ${a} dan ${b}.`,`Find the highest common factor (HCF) of ${a} and ${b}.`), o:numOpts(g,[a*b/g,g*2,Math.min(m1,m2),1].filter(x=>x!==g&&(x===1||a%x||b%x?true:false)||x===a*b/g)), x:T(`${a} = ${g}×${m1}, ${b} = ${g}×${m2} → FSTB ${g}.`,`${a} = ${g}×${m1}, ${b} = ${g}×${m2} → HCF ${g}.`)}; }
+    const pairs=[[4,6],[6,8],[4,10],[6,9],[8,12],[3,5],[6,10],[9,12]], [a,b]=pick(pairs), l=a*b/gcd(a,b);
+    return {id:`h1:${a}:${b}`, q:T(`Latihan tarian setiap ${a} hari, latihan teater setiap ${b} hari. Hari ini kedua-duanya serentak. Selepas berapa hari ia serentak lagi?`,`Dance practice is every ${a} days, theatre practice every ${b} days. Both are today. After how many days do they fall together again?`), o:numOpts(l,[a*b===l?l*2:a*b,a+b,gcd(a,b)]), x:T(`Cari GSTK ${a} dan ${b} = ${l}.`,`Find the LCM of ${a} and ${b} = ${l}.`)};
+  },
+  kuasa(){
+    const v=rnd(0,3);
+    if(v===0){ const n=rnd(11,20); return {id:`k0:${n}`, q:`${n}² = ?`, o:numOpts(n*n,[n*2,n*n+n,n*n-n],n), x:T(`${n}² = ${n} × ${n} = ${n*n}.`,`${n}² = ${n} × ${n} = ${n*n}.`)}; }
+    if(v===1){ const n=rnd(11,20); return {id:`k1:${n}`, q:`√${n*n} = ?`, o:numOpts(n,[n*n/2,n+1,n-1]), x:T(`${n} × ${n} = ${n*n}.`,`${n} × ${n} = ${n*n}.`)}; }
+    if(v===2){ const n=rnd(2,10); return {id:`k2:${n}`, q:`${n}³ = ?`, o:numOpts(n**3,[n*3,n*n,n**3+n*n],n), x:T(`${n} × ${n} × ${n} = ${n**3}.`,`${n} × ${n} × ${n} = ${n**3}.`)}; }
+    const n=rnd(2,6), neg=Math.random()<0.5, c=neg?-(n**3):n**3; return {id:`k3:${c}`, q:`∛(${N(c)}) = ?`, o:numOpts(neg?-n:n,[neg?n:-n,c/3,neg?-n-1:n+1]), x:T(`${N(neg?-n:n)} × ${N(neg?-n:n)} × ${N(neg?-n:n)} = ${N(c)}. Punca kuasa tiga nombor negatif ialah negatif.`,`${N(neg?-n:n)}³ = ${N(c)}. The cube root of a negative number is negative.`)};
+  },
+  nisbah(){
+    const v=rnd(0,2);
+    if(v===0){ let a=rnd(1,5), b=rnd(1,5); while(a===b) b=rnd(1,5); const k=rnd(4,12)*5, tot=(a+b)*k, big=Math.max(a,b)*k;
+      return {id:`n0:${a}:${b}:${tot}`, q:T(`Aina dan Sofea berkongsi hadiah wang pertandingan tarian RM${tot} mengikut nisbah ${a} : ${b}. Berapakah bahagian yang lebih besar?`,`Aina and Sofea share a RM${tot} dance-contest prize in the ratio ${a} : ${b}. What is the larger share?`), o:opts("RM"+big,["RM"+Math.min(a,b)*k,"RM"+tot/2,"RM"+(big+k)],()=>"RM"+(big+rnd(-3,3)*5)), x:T(`${a}+${b}=${a+b} bahagian. RM${tot} ÷ ${a+b} = RM${k}. × ${Math.max(a,b)} = RM${big}.`,`${a+b} parts. RM${tot} ÷ ${a+b} = RM${k}. × ${Math.max(a,b)} = RM${big}.`)}; }
+    if(v===1){ let a=rnd(1,6), b=rnd(1,6); while(gcd(a,b)!==1||a===b){ a=rnd(1,6); b=rnd(1,6); } const k=rnd(2,8);
+      return {id:`n1:${a*k}:${b*k}`, q:T(`Tulis ${a*k} : ${b*k} dalam sebutan terendah.`,`Write ${a*k} : ${b*k} in its simplest form.`), o:opts(`${a} : ${b}`,[`${b} : ${a}`,`${a*2} : ${b*2}`.replace(`${a*k} : ${b*k}`,`${a+1} : ${b+1}`),`${a+1} : ${b}`],()=>`${a} : ${b+rnd(1,3)}`), x:T(`Bahagi kedua-dua dengan ${k}.`,`Divide both by ${k}.`)}; }
+    const km=rnd(2,6)*30, h=pick([2,3]); return {id:`n2:${km}:${h}`, q:T(`Bas rombongan kelab teater bergerak ${km} km dalam ${h} jam. Berapakah laju puratanya?`,`The theatre club's bus travels ${km} km in ${h} hours. What is its average speed?`), o:opts(`${km/h} km/j`,[`${km*h} km/j`,`${km/h+10} km/j`,`${km-h} km/j`],()=>`${km/h+rnd(-3,3)*5} km/j`), x:T(`Laju = jarak ÷ masa = ${km} ÷ ${h} = ${km/h} km/j.`,`Speed = distance ÷ time = ${km/h} km/h.`)};
+  },
+  algebra(){
+    const v=rnd(0,1);
+    if(v===0){ const a=rnd(3,9), c=rnd(1,a-1), b=rnd(1,6), e=rnd(1,6), X=a-c, Y=b+e; const f=(p,q)=>`${p===1?"":p}x + ${q===1?"":q}y`;
+      return {id:`a0:${a}:${b}:${c}:${e}`, q:T(`Ringkaskan: ${a}x + ${b}y − ${c}x + ${e}y`,`Simplify: ${a}x + ${b}y − ${c}x + ${e}y`), o:opts(f(X,Y),[f(a+c,Y),f(X,b-e===0?Y+1:Math.abs(b-e)),`${X+Y}xy`],()=>f(X+rnd(1,3),Y)), x:T(`Kumpul sebutan serupa: x dengan x (${a}−${c}=${X}), y dengan y (${b}+${e}=${Y}).`,`Group like terms: x with x (${X}), y with y (${Y}).`)}; }
+    const a=rnd(2,7), b=rnd(1,12), p=rnd(2,9), ans=a*p-b;
+    return {id:`a1:${a}:${b}:${p}`, q:T(`Jika p = ${p}, cari nilai ${a}p − ${b}.`,`If p = ${p}, find the value of ${a}p − ${b}.`), o:numOpts(ans,[a*p+b,a+p-b,Number(`${a}${p}`)-b]), x:T(`${a} × ${p} = ${a*p}, − ${b} = ${ans}.`,`${a} × ${p} = ${a*p}, − ${b} = ${ans}.`)};
+  },
+  persamaan(){
+    const v=rnd(0,1), x=rnd(1,12);
+    if(v===0){ const a=rnd(2,9), b=rnd(1,20), c=a*x+b; return {id:`e0:${a}:${b}:${c}`, q:T(`Selesaikan: ${a}x + ${b} = ${c}`,`Solve: ${a}x + ${b} = ${c}`), o:opts(`x = ${x}`,[`x = ${(c+b)%a===0?(c+b)/a:x+2}`,`x = ${c-b}`,`x = ${x+1}`],()=>`x = ${x+rnd(-4,4)}`), x:T(`${a}x = ${c} − ${b} = ${c-b}, jadi x = ${c-b} ÷ ${a} = ${x}.`,`${a}x = ${c-b}, so x = ${x}.`)}; }
+    const a=rnd(2,6), b=x*a; return {id:`e1:${a}:${b}`, q:T(`Selesaikan: ${fr("x",a)} = ${x}`,`Solve: ${fr("x",a)} = ${x}`), o:opts(`x = ${b}`,[`x = ${x+a}`,`x = ${x}`,`x = ${b+a}`],()=>`x = ${b+rnd(-5,5)}`), x:T(`Darab kedua-dua belah dengan ${a}: x = ${x} × ${a} = ${b}.`,`Multiply both sides by ${a}: x = ${b}.`)};
+  },
+  ketaksamaan(){
+    const a=rnd(2,15), b=rnd(a+1,30), k=b-a, s=pick([">","<","≥","≤"]), flip={">":"<","<":">","≥":"≤","≤":"≥"}[s];
+    return {id:`q0:${a}:${b}:${s}`, q:T(`Selesaikan ketaksamaan: x + ${a} ${s} ${b}`,`Solve the inequality: x + ${a} ${s} ${b}`), o:opts(`x ${s} ${k}`,[`x ${flip} ${k}`,`x ${s} ${a+b}`,`x ${flip} ${a+b}`],()=>`x ${s} ${k+rnd(1,3)}`), x:T(`Tolak ${a} dari kedua-dua belah; simbol ketaksamaan kekal.`,`Subtract ${a} from both sides; the inequality sign stays.`)};
+  },
+  sudut(){
+    const v=rnd(0,3), a=rnd(20,80);
+    if(v===0) return {id:`g0:${a}`, q:T(`Dua sudut bersebelahan pada garis lurus. Satu ialah ${a+40}°. Berapa sudut yang satu lagi?`,`Two angles lie on a straight line. One is ${a+40}°. What is the other?`), o:opts(`${140-a}°`,[`${50-a+40>0?90-a:a+10}°`,`${a+40}°`,`${320-a}°`],()=>`${140-a+rnd(-3,3)*5}°`), x:T(`Sudut pada garis lurus = 180°. 180 − ${a+40} = ${140-a}.`,`Angles on a straight line = 180°. 180 − ${a+40} = ${140-a}.`)};
+    if(v===1) return {id:`g1:${a}`, q:T(`Pelengkap bagi sudut ${a}° ialah …`,`The complement of ${a}° is …`), o:opts(`${90-a}°`,[`${180-a}°`,`${360-a}°`,`${a}°`],()=>`${90-a+rnd(1,4)*5}°`), x:T(`Sudut pelengkap jumlahnya 90°. (Penggenap = 180°.)`,`Complementary angles add to 90°. (Supplementary = 180°.)`)};
+    if(v===2) return {id:`g2:${a}`, q:T(`Dua garis lurus bersilang. Satu sudut ialah ${a}°. Sudut bertentang bucunya ialah …`,`Two straight lines cross. One angle is ${a}°. The vertically opposite angle is …`), o:opts(`${a}°`,[`${180-a}°`,`${90-a}°`,`${360-a}°`],()=>`${a+rnd(1,4)*5}°`), x:T(`Sudut bertentang bucu adalah sama.`,`Vertically opposite angles are equal.`)};
+    const b=rnd(80,140), c=rnd(60,120), d=360-a-b-c; return {id:`g3:${a}:${b}:${c}`, q:T(`Empat sudut di satu titik: ${a}°, ${b}°, ${c}° dan y. Cari y.`,`Four angles at a point: ${a}°, ${b}°, ${c}° and y. Find y.`), o:opts(`${d}°`,[`${180-a}°`,`${d+20}°`,`${Math.abs(270-a-b-c)}°`],()=>`${d+rnd(-4,4)*5}°`), x:T(`Sudut di satu titik = 360°. 360 − ${a+b+c} = ${d}.`,`Angles at a point = 360°. 360 − ${a+b+c} = ${d}.`)};
+  },
+  poligon(){
+    const v=rnd(0,1);
+    if(v===0){ const n=rnd(5,10), nm={5:["pentagon","pentagon"],6:["heksagon","hexagon"],7:["heptagon","heptagon"],8:["oktagon","octagon"],9:["nonagon","nonagon"],10:["dekagon","decagon"]}[n], s=(n-2)*180;
+      return {id:`p0:${n}`, q:T(`Hasil tambah sudut pedalaman sebuah ${nm[0]} ialah …`,`The sum of interior angles of a ${nm[1]} is …`), o:opts(`${s}°`,[`${n*180}°`,`${s-180}°`,`360°`],()=>`${s+rnd(-3,3)*90}°`), x:T(`(n − 2) × 180° = (${n} − 2) × 180° = ${s}°.`,`(n − 2) × 180° = ${s}°.`)}; }
+    const n=pick([5,6,8,9,10,12]), e=(n-2)*180/n; return {id:`p1:${n}`, q:T(`Saiz setiap sudut pedalaman poligon sekata dengan ${n} sisi ialah …`,`Each interior angle of a regular polygon with ${n} sides is …`), o:opts(`${e}°`,[`${360/n}°`,`${e+10}°`,`${(n-2)*180}°`],()=>`${e+rnd(1,4)*5}°`), x:T(`Sudut peluaran = 360° ÷ ${n} = ${360/n}°. Pedalaman = 180° − ${360/n}° = ${e}°.`,`Exterior = 360° ÷ ${n} = ${360/n}°; interior = 180° − that = ${e}°.`)};
+  },
+  luas(){
+    const v=rnd(0,3);
+    if(v===0){ const p=rnd(6,14), l=rnd(3,p-1); return {id:`l0:${p}:${l}`, q:T(`Pentas berbentuk segi empat tepat ${p} m × ${l} m. Berapakah luasnya?`,`A stage is a ${p} m × ${l} m rectangle. What is its area?`), o:opts(`${p*l} m²`,[`${2*(p+l)} m²`,`${p+l} m²`,`${p*l+p} m²`],()=>`${p*l+rnd(-5,5)} m²`), x:T(`Luas = panjang × lebar = ${p} × ${l} = ${p*l} m².`,`Area = length × width = ${p*l} m².`)}; }
+    if(v===1){ const p=rnd(6,14), l=rnd(3,p-1); return {id:`l1:${p}:${l}`, q:T(`Lampu LED dipasang di sekeliling cermin solek ${p*10} cm × ${l*10} cm. Berapa panjang lampu diperlukan?`,`LED lights go round a ${p*10} cm × ${l*10} cm makeup mirror. How long must the strip be?`), o:opts(`${20*(p+l)} cm`,[`${100*p*l} cm`,`${10*(p+l)} cm`,`${20*(p+l)+20} cm`],()=>`${20*(p+l)+rnd(-4,4)*10} cm`), x:T(`Perimeter = 2 × (${p*10} + ${l*10}) = ${20*(p+l)} cm.`,`Perimeter = 2 × (${p*10} + ${l*10}) = ${20*(p+l)} cm.`)}; }
+    if(v===2){ const b=rnd(2,10)*2, h=rnd(3,12); return {id:`l2:${b}:${h}`, q:T(`Sebuah segi tiga mempunyai tapak ${b} cm dan tinggi ${h} cm. Cari luasnya.`,`A triangle has base ${b} cm and height ${h} cm. Find its area.`), o:opts(`${b*h/2} cm²`,[`${b*h} cm²`,`${b+h} cm²`,`${b*h/2+h} cm²`],()=>`${b*h/2+rnd(-5,5)} cm²`), x:T(`Luas = ½ × tapak × tinggi = ½ × ${b} × ${h} = ${b*h/2} cm².`,`Area = ½ × base × height = ${b*h/2} cm².`)}; }
+    const a=rnd(3,8), c=a+rnd(2,6), h=rnd(2,6)*2, ar=(a+c)*h/2; return {id:`l3:${a}:${c}:${h}`, q:T(`Trapezium dengan sisi selari ${a} cm dan ${c} cm, tinggi ${h} cm. Cari luasnya.`,`A trapezium has parallel sides ${a} cm and ${c} cm and height ${h} cm. Find its area.`), o:opts(`${ar} cm²`,[`${(a+c)*h} cm²`,`${a*c} cm²`,`${ar+h} cm²`],()=>`${ar+rnd(-5,5)} cm²`), x:T(`½ × (${a} + ${c}) × ${h} = ${ar} cm².`,`½ × (${a} + ${c}) × ${h} = ${ar} cm².`)};
+  },
+  set(){
+    const b=rnd(3,9), a=b+rnd(5,14), c=b+rnd(4,12), u=a+c-b;
+    return {id:`s0:${a}:${c}:${b}`, q:T(`Dalam kelas 1 Cempaka, ${a} murid masuk kelab drama, ${c} murid masuk kelab tarian, dan ${b} murid masuk kedua-duanya. Berapa murid masuk sekurang-kurangnya satu kelab?`,`In class 1 Cempaka, ${a} pupils join drama club, ${c} join dance club and ${b} join both. How many join at least one club?`), o:numOpts(u,[a+c,a+c+b,a+c-2*b]), x:T(`n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = ${a} + ${c} − ${b} = ${u}.`,`n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = ${u}.`)};
+  },
+  data(){
+    const v=rnd(0,2);
+    if(v===0){ let xs; do{ xs=Array.from({length:5},()=>rnd(4,10)); }while(xs.reduce((s,x)=>s+x,0)%5); const m=xs.reduce((s,x)=>s+x,0)/5;
+      return {id:`m0:${xs.join(",")}`, q:T(`Markah juri untuk persembahan tarian: ${xs.join(", ")}. Cari min.`,`Judges' scores for a dance: ${xs.join(", ")}. Find the mean.`), o:numOpts(m,[Math.max(...xs),xs.slice().sort((p,q)=>p-q)[2]===m?m+1:xs.slice().sort((p,q)=>p-q)[2],m*5]), x:T(`Jumlah ${m*5} ÷ 5 = ${m}.`,`Total ${m*5} ÷ 5 = ${m}.`)}; }
+    if(v===1){ const xs=Array.from({length:7},()=>rnd(10,40)), sorted=xs.slice().sort((p,q)=>p-q), med=sorted[3];
+      return {id:`m1:${xs.join(",")}`, q:T(`Bilangan like 7 video tarian Hana: ${xs.join(", ")}. Cari median.`,`Likes on Hana's 7 dance videos: ${xs.join(", ")}. Find the median.`), o:numOpts(med,[xs[3],sorted[2],sorted[4]]), x:T(`Susun menaik: ${sorted.join(", ")}. Nilai tengah = ${med}.`,`Sort: ${sorted.join(", ")}. Middle value = ${med}.`)}; }
+    const sizes=["XS","S","M","L","XL"], counts=shuffle([2,3,5,4,1]), mi=counts.indexOf(5);
+    return {id:`m2:${counts.join("")}`, q:T(`Saiz baju kostum ahli kelab: ${sizes.map((s,i)=>`${s} (${counts[i]})`).join(", ")}. Apakah mod?`,`Costume sizes ordered: ${sizes.map((s,i)=>`${s} (${counts[i]})`).join(", ")}. What is the mode?`), o:opts(sizes[mi],sizes.filter((_,i)=>i!==mi),()=>"M"), x:T(`Mod = data paling kerap, iaitu ${sizes[mi]} (5 kali).`,`Mode = most frequent: ${sizes[mi]} (5 times).`)};
+  },
+  pythagoras(){
+    const tr=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20]]), v=rnd(0,1), [a,b,c]=tr;
+    if(v===0) return {id:`y0:${a}:${b}`, q:T(`Segi tiga bersudut tegak dengan sisi ${a} cm dan ${b} cm. Cari hipotenus.`,`A right-angled triangle has sides ${a} cm and ${b} cm. Find the hypotenuse.`), o:opts(`${c} cm`,[`${a+b} cm`,`${c+1} cm`,`${b+1} cm`],()=>`${c+rnd(2,5)} cm`), x:T(`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}. √${c*c} = ${c}.`,`${a}² + ${b}² = ${c*c}, √${c*c} = ${c}.`)};
+    return {id:`y1:${c}:${a}`, q:T(`Hipotenus ${c} cm dan satu sisi ${a} cm. Cari sisi yang satu lagi.`,`The hypotenuse is ${c} cm and one side is ${a} cm. Find the other side.`), o:opts(`${b} cm`,[`${c-a} cm`,`${c+a} cm`,`${b+1} cm`],()=>`${b+rnd(2,5)} cm`), x:T(`${c}² − ${a}² = ${c*c-a*a}. √${c*c-a*a} = ${b}.`,`${c}² − ${a}² = ${b*b}, √${b*b} = ${b}.`)};
+  }
+};
+const MATH_SKILLS = Object.keys(GEN);
+function genMath(){
+  const w = MATH_SKILLS.map(k=>{ const st=S.topic["mat:"+k]; const acc = st && st.a>=3 ? st.c/st.a : 0.6; return 1+2*(1-acc); });
+  let r=Math.random()*w.reduce((s,x)=>s+x,0), i=0; while(r>w[i]){ r-=w[i]; i++; }
+  const t=MATH_SKILLS[Math.min(i,MATH_SKILLS.length-1)]; const g=GEN[t](); g.t=t; g.id="mat/"+g.id; return g;
+}
+
+/* ===================== QUESTIONS ===================== */
+function asQ(s,g){ return {id:g.id, s, t:g.t, q:g.q, x:g.x||"", opts:shuffle(g.o.map((h,i)=>({h, ok:i===0}))), payload:{t:g.t,q:g.q,o:g.o,x:g.x||""}}; }
+function fromBank(s,r){
+  const L = EN(s) ? 1 : 0, pl = v => Array.isArray(v) ? v[L] : v;
+  const [id,t,q,o,x] = r;
+  let qh = esc(pl(q)); const parts = qh.split("\n\n");
+  if(parts.length>1) qh = `<span class="passage">${parts[0]}</span>${parts.slice(1).join(" ")}`;
+  return {id:s+"/"+id, s, t, q:qh, x:esc(pl(x)||""), opts:shuffle(o.map((v,i)=>({h:esc(pl(v)), ok:i===0})))};
+}
+function pickFor(s,n,used){
+  const out=[], t=today(); if(n<=0) return out;
+  if(s==="mat"){
+    const due = Object.entries(S.items).filter(([id,it])=>id.startsWith("mat/") && it.p && it.due<=t && !used.has(id)).sort((a,b)=>a[1].box-b[1].box);
+    for(const [id,it] of due){ if(out.length>=Math.ceil(n/2)) break; out.push(asQ("mat",{id,...it.p})); used.add(id); }
+    let g=0; while(out.length<n && g++<300){ const q=genMath(); if(used.has(q.id)) continue; used.add(q.id); out.push(asQ("mat",q)); }
+    return out;
+  }
+  const due=[], fresh=[], rest=[];
+  for(const r of BANK[s]){ const id=s+"/"+r[0]; if(used.has(id)) continue; const it=S.items[id]; if(!it) fresh.push(r); else if(it.due<=t) due.push(r); else rest.push(r); }
+  shuffle(due).sort((a,b)=>S.items[s+"/"+a[0]].box-S.items[s+"/"+b[0]].box); shuffle(fresh);
+  rest.sort((a,b)=>S.items[s+"/"+a[0]].due.localeCompare(S.items[s+"/"+b[0]].due));
+  for(const r of [...due,...fresh,...rest]){ if(out.length>=n) break; out.push(fromBank(s,r)); used.add(s+"/"+r[0]); }
+  return out;
+}
+function dueList(){ const t=today(); return Object.entries(S.items).filter(([id,it])=>it.due<=t && it.box<=2 && (!id.startsWith("mat/")||it.p)); }
+const INT = {1:1,2:3,3:7,4:14,5:30};
+function grade(q,ok){
+  const t=today(); if(q.retry) return;
+  const L=S.log[t]||(S.log[t]={a:0,c:0}); L.a++; if(ok) L.c++;
+  bump(S.topic, q.s+":"+q.t, ok);
+  const prev=S.items[q.id];
+  if(q.s==="mat"){
+    if(prev || !ok){ const it=prev||{box:0,a:0,c:0}; it.a++; if(ok){ it.c++; it.box=Math.min(5,it.box+1); } else it.box=1; it.due=addDays(t,INT[it.box]); it.p=q.payload; if(ok&&it.box>=3) delete S.items[q.id]; else S.items[q.id]=it; }
+  } else {
+    const it=prev||{box:0,a:0,c:0}; it.a++; if(ok){ it.c++; it.box=prev?Math.min(5,it.box+1):2; } else it.box=1; it.due=addDays(t,INT[it.box]); S.items[q.id]=it;
+  }
+}
+
+/* ===================== STREAK, WEEK, CHART ===================== */
+const dayIdx = s => (new Date((s||today())+"T00:00:00").getDay()+6)%7;
+const weekKey = s => addDays(s||today(), -dayIdx(s));
+function streakNow(){ const t=today(); if(S.lastMission===t||S.lastMission===addDays(t,-1)) return S.streak; if(S.lastMission===addDays(t,-2) && S.freezeWk!==weekKey(t)) return S.streak; return 0; }
+function hashStr(s){ let h=1779033703^s.length; for(let i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return h>>>0; }
+function rng(seed){ let a=hashStr(seed); return ()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function level(){ let a=0,c=0; for(let i=1;i<=7;i++){ const v=S.log[addDays(today(),-i)]; if(v){ a+=v.a; c+=v.c; } } return a>=20 ? c/a : 0.7; }
+const RIVALS=[{n:"Qaisara",c:"#C2436F"},{n:"Mei Lin",c:"#4D74C9"},{n:"Dhia",c:"#118F66"},{n:"Shalini",c:"#B47B00"},{n:"Farah",c:"#8248DA"}];
+const OFFS=[0.10,0.04,-0.02,-0.08,-0.15];
+function wkRec(wk){ if(!S.wk[wk]) S.wk[wk]={fans:0,days:{},join:Object.keys(S.wk).length?0:dayIdx(),r:OFFS.map(o=>Math.round(Math.min(0.95,Math.max(0.4,level()+o))*100)/100)}; return S.wk[wk]; }
+function rivalFans(wk,i,uptoDay,includeToday){ const w=wkRec(wk); let f=0; for(let d=w.join||0; d<=uptoDay; d++){ if(d===uptoDay && !includeToday) break; const g=rng(wk+":"+i+":"+d); if(g()<0.12) continue; f+=Math.round(S.daily*12*w.r[i]*(0.8+0.4*g())); } return f; }
+function chart(wk){
+  wk=wk||weekKey(); const cur = wk===weekKey(), d = cur ? dayIdx() : 6, w=wkRec(wk), playedToday = !!w.days[today()];
+  const rows=[{me:1,n:S.name,f:w.fans}, ...RIVALS.map((r,i)=>({i,n:r.n,c:r.c,f:rivalFans(wk,i,d,cur?playedToday:true)}))];
+  return rows.sort((a,b)=>b.f-a.f || (a.me?-1:1));
+}
+function settleWeeks(){
+  const cur=weekKey(); let msg="";
+  for(const [wk,w] of Object.entries(S.wk)){ if(wk>=cur || w.settled) continue; w.settled=1;
+    if(Object.keys(w.days).length>=3){ const pos=chart(wk).findIndex(r=>r.me)+1; w.pos=pos; if(pos===1){ S.crowns++; S.sp+=60; S.earned+=60; msg="Kamu #1 Carta Mingguan minggu lepas! Mahkota + 60 kilauan."; } else if(pos<=3){ S.sp+=20; S.earned+=20; msg=`Minggu lepas kamu #${pos} di carta. +20 kilauan.`; } }
+  }
+  save(); return msg;
+}
+
+/* ===================== SOUND ===================== */
+let AC=null;
+function audio(){ if(!S.sound) return null; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC; }catch(e){ return null; } }
+function tone(f1,f2,dur,type,vol,delay){ const a=audio(); if(!a) return; const t=a.currentTime+(delay||0), o=a.createOscillator(), g=a.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05); }
+function noise(dur,freq,vol,delay){ const a=audio(); if(!a) return; const n=Math.floor(a.sampleRate*dur), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3); const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=1.2; g.gain.value=vol; s.buffer=b; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime+(delay||0)); }
+const SFX = {
+  ok(c){ const base=660*Math.pow(1.06,Math.min(c,8)); [0,1,2].forEach(i=>tone(base*[1,1.26,1.5][i],base*[1,1.26,1.5][i]*1.01,0.18,"triangle",0.12,i*0.06)); },
+  bad(){ tone(320,200,0.28,"sine",0.12); },
+  clap(){ for(let i=0;i<14;i++) noise(0.06,1400+Math.random()*900,0.5,i*0.07+Math.random()*0.03); },
+  snap(){ noise(0.04,2600,0.7); },
+  kick(){ tone(130,45,0.16,"sine",0.35); },
+  unlock(){ [523,659,784,1047].forEach((f,i)=>tone(f,f,0.22,"triangle",0.12,i*0.09)); }
+};
+function sparkle(el,n){
+  if(reduce()||!el) return; const r=el.getBoundingClientRect(), host=el.closest(".card")||el.parentElement, hr=host.getBoundingClientRect();
+  const cols=["var(--glow)","var(--rose)","#fff","#B49BEE"];
+  for(let i=0;i<(n||14);i++){ const s=document.createElement("span"); s.className="spark"; s.style.setProperty("--c",pick(cols)); s.style.left=(r.left-hr.left+r.width/2)+"px"; s.style.top=(r.top-hr.top+r.height/2)+"px"; host.appendChild(s);
+    const ang=Math.random()*Math.PI*2, dist=40+Math.random()*90; const an=s.animate([{transform:"translate(-50%,-50%) scale(1) rotate(0)",opacity:1},{transform:`translate(${Math.cos(ang)*dist-5}px,${Math.sin(ang)*dist-5}px) scale(.4) rotate(${rnd(90,270)}deg)`,opacity:0}],{duration:700+Math.random()*300,easing:"cubic-bezier(.2,.7,.3,1)"}); an.onfinish=()=>s.remove(); }
+}
+
+/* ===================== VIEWS ===================== */
+const VIEWS=["onb","home","quiz","done","ep","studio","dance","series","parent"];
+function show(v){ VIEWS.forEach(k=>$("v-"+k).hidden = k!==v); window.scrollTo(0,0); }
+function greet(){ const h=new Date().getHours(); return h<12?"Selamat pagi":h<15?"Selamat tengah hari":h<19?"Selamat petang":"Selamat malam"; }
+const fill = s => s.replace(/\{name\}/g, S.name);
+function nextTarget(){ const all=[]; const tud=isTud(S.look); CAT.forEach(c=>{ if((c.hairOnly&&tud)||(c.tudOnly&&!tud)) return; c.items.forEach(i=>{ if(c.k==="hair" && !!i.tud!==tud) return; if(i.p>0 && !S.own[c.k+":"+i.id]) all.push({c,i}); }); }); all.sort((a,b)=>a.i.p-b.i.p); return all.find(x=>x.i.p>S.sp) || all[0] || null; }
+
+/* onboarding */
+function renderOnb(){
+  const L=S.look;
+  const hairs=["lurus","bob","ekor","bawal","shawl"];
+  $("v-onb").innerHTML = `<div class="app onb">
+    <div class="hero"><div class="av">${avatarSVG(L)}</div><div class="body" style="align-items:center"><p class="label">Selamat datang ke</p><h2 style="font-size:2.4rem">Spotlight</h2><p>Belajar setiap hari, buka episod drama baharu, dan bina gaya kamu sendiri.</p></div></div>
+    <div class="panel">
+      <label class="field">Nama kamu<input id="o-name" maxlength="16" value="${S.name==="Bintang"?"":esc(S.name)}" placeholder="Nama panggilan"></label>
+      <div><p class="label" style="margin-bottom:8px">Ton kulit</p><div class="swatches">${catOf("skin").items.map(i=>`<button data-skin="${i.id}" style="background:${i.c}" aria-label="${i.l}" aria-pressed="${L.skin===i.id}"></button>`).join("")}</div></div>
+      <div><p class="label" style="margin-bottom:8px">Gaya</p><div class="pills">${hairs.map(h=>`<button data-hair="${h}" aria-pressed="${L.hair===h}">${itemOf("hair",h).l}</button>`).join("")}</div></div>
+      <p class="muted" style="font-size:.9rem">Kamu boleh tukar semua ini (dan buka banyak lagi) di Glam Studio.</p>
+      <button class="cta" id="o-go" style="animation:none">Naik pentas</button>
+    </div></div>`;
+  document.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{ S.look.skin=b.dataset.skin; S.name=$("o-name").value.trim()||S.name; renderOnb(); });
+  document.querySelectorAll("[data-hair]").forEach(b=>b.onclick=()=>{ S.look.hair=b.dataset.hair; S.name=$("o-name").value.trim()||S.name; renderOnb(); });
+  $("o-go").onclick=()=>{ const n=$("o-name").value.trim(); if(!n){ $("o-name").focus(); toast("Tulis nama kamu dulu"); return; } S.name=n; S.onb=true; save(); renderHome(); };
+  show("onb");
+}
+
+/* home */
+function renderHome(){
+  const settled = settleWeeks();
+  const t=today(), done=S.lastMission===t, st=streakNow(), plan=PLAN[S.daily]||PLAN[15];
+  const nEp=EPISODES.length, unwatched=S.watched<S.ep, nextEp=Math.min(S.ep, nEp-1);
+  let tag, head, sub, btn, act;
+  if(unwatched){ const e=EPISODES[S.watched]; tag=`Musim ${e.s} · Episod ${S.watched+1}`; head=e.t; sub="Episod baharu sudah dibuka. Tonton sekarang."; btn="Tonton episod"; act="watch"; }
+  else if(!done && S.ep<nEp){ const e=EPISODES[S.ep]; tag=`Seterusnya · Episod ${S.ep+1}`; head=e.t; sub = S.ep>0 ? `Sebelum ini: “${esc(fill(EPISODES[S.ep-1].hook))}”` : "Siri drama kamu bermula selepas rehearsal pertama."; btn=`Mula rehearsal · ${S.daily} soalan`; act="mission"; }
+  else if(!done){ tag="Rehearsal harian"; head="Musim 4 akan datang"; sub="Kamu sudah tonton semua episod. Teruskan streak dan kumpul kilauan."; btn=`Mula rehearsal · ${S.daily} soalan`; act="mission"; }
+  else { tag="Hari ini selesai"; head = S.ep<nEp ? `Episod ${S.ep+1} esok` : "Musim 4 akan datang"; sub = S.ep<nEp ? `“${esc(fill(EPISODES[S.ep-1].hook))}”` : "Jumpa lagi esok untuk streak ke-"+(st+1)+"."; btn="Dance-Off bonus"; act="dance"; }
+  const rows=chart(), myPos=rows.findIndex(r=>r.me)+1;
+  const tgt=nextTarget();
+  const goalPct=Math.min(100,Math.round(100*S.days/Math.max(1,S.goalDays)));
+  const due=dueList().length;
+  const subjTiles=KEYS.map(k=>{ const a=Object.entries(S.topic).filter(([kk])=>kk.startsWith(k+":")).reduce((s,[,v])=>({a:s.a+v.a,c:s.c+v.c}),{a:0,c:0});
+    return `<button class="subj" style="--sc:${SUBJ[k].c}" data-practice="${k}"><span class="badge">${SUBJ[k].short}</span><div><b>${sname(k)}</b><small>${a.a?`${pct(a.c,a.a)}% tepat · ${a.a} soalan`:"Belum mula"}</small></div></button>`; }).join("");
+  $("v-home").innerHTML = `<div class="app">
+    <div class="top">
+      <div style="min-width:0"><p class="label">${new Date().toLocaleDateString("ms-MY",{weekday:"long",day:"numeric",month:"long"})}</p><h1>${greet()}, ${esc(S.name)}</h1></div>
+      <button class="ghost" id="toParent">Ibu / Ayah</button>
+    </div>
+    <div class="chips"><span class="chip" title="Streak">${ICON.fire} ${st} hari</span><span class="chip" title="Kilauan">${ICON.spark} ${S.sp}</span>${S.crowns?`<span class="chip">${ICON.crown} ${S.crowns}</span>`:""}</div>
+    ${settled?`<div class="panel" style="background:var(--glow);color:#2A1500"><b>${settled}</b></div>`:""}
+    <div class="hero">
+      <button class="av" id="toStudio2" aria-label="Buka Glam Studio">${avatarSVG(S.look)}</button>
+      <div class="body">
+        <p class="label">${tag}</p>
+        <h2>${esc(head)}</h2>
+        <p class="prev">${sub}</p>
+        ${act==="mission"?`<div class="mix">${KEYS.map((k,i)=>plan[i]?`<span>${SUBJ[k].short} ${plan[i]}</span>`:"").join("")}</div>`:""}
+        <button class="cta" id="heroGo">${btn}</button>
+      </div>
+    </div>
+    <div class="duo">
+      <button class="tile" id="toStudio"><span class="label">Glam Studio</span><span class="big">${tgt?`${esc(tgt.i.l)}`:"Semua dibuka!"}</span>
+        ${tgt?`<small>${S.sp>=tgt.i.p?"Cukup kilauan. Buka sekarang!":`Lagi ${tgt.i.p-S.sp} kilauan untuk buka.`}</small><div class="meter"><i style="width:${Math.min(100,Math.round(100*S.sp/tgt.i.p))}%"></i></div>`:"<small>Koleksi lengkap. Ikon!</small>"}</button>
+      <button class="tile" id="toDance"${done?"":" disabled"}><span class="label">Dance-Off</span><span class="big">${done?(S.danceDay===t?"Main lagi":"45 saat, betul atau salah"):"Terkunci"}</span>
+        <small>${done?(S.danceDay===t?`Rekod kamu: ${S.danceBest}. Kilauan hari ini sudah dituntut.`:"Ikut rentak, jawab pantas. Kilauan bonus!"):"Siapkan rehearsal hari ini untuk buka."}</small></button>
+    </div>
+    <div class="panel">
+      <div class="top"><div><p class="label">Minggu ini · kedudukan #${myPos}</p><h2>Carta Mingguan</h2></div><button class="ghost" id="toSeries">Siri saya</button></div>
+      <div class="chart">${rows.map((r,i)=>`<div class="crow${r.me?" me":""}"><span class="pos">${i+1}</span><span class="ini" style="background:${r.me?"var(--rose)":r.c}">${r.me?avatarSVG(S.look,{face:1}):esc(r.n[0])}</span><span class="nm">${esc(r.n)}</span><span>${r.f.toLocaleString("ms-MY")} peminat</span></div>`).join("")}</div>
+      <p class="muted" style="font-size:.85rem">Jawapan betul = peminat; combo panjang = lebih banyak. Ahad tamat: #1 dapat mahkota + 60 kilauan, #2–3 dapat 20 (perlu sekurang-kurangnya 3 hari main).</p>
+    </div>
+    <div class="panel">
+      <div class="top"><div><p class="label">Ganjaran sebenar</p><h3>${esc(S.reward)}</h3></div><b style="font-variant-numeric:tabular-nums">${S.days}/${S.goalDays} hari</b></div>
+      <div class="meter"><i style="width:${goalPct}%"></i></div>
+      <p class="muted" style="font-size:.88rem">${S.days>=S.goalDays?"Cukup! Tunjukkan kepada ibu atau ayah.":`Siapkan rehearsal harian ${S.goalDays-S.days} hari lagi.`}</p>
+    </div>
+    ${due?`<div class="panel"><div class="top" style="align-items:center"><div><h3>Retake</h3><p class="muted">${due} soalan yang pernah tersilap sedia untuk dicuba semula.</p></div><button class="btn" id="goRevise">Retake</button></div></div>`:""}
+    <div style="display:flex;flex-direction:column;gap:10px"><h2>Latihan ikut subjek</h2><div class="subjects">${subjTiles}</div></div>
+  </div>`;
+  $("heroGo").onclick = act==="watch" ? ()=>renderEpisode(S.watched) : act==="mission" ? startMission : startDance;
+  $("toParent").onclick=renderGate; $("toStudio").onclick=()=>renderStudio(); $("toStudio2").onclick=()=>renderStudio(); $("toSeries").onclick=renderSeries;
+  $("toDance").onclick=startDance;
+  if($("goRevise")) $("goRevise").onclick=startRevise;
+  document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>startPractice(b.dataset.practice));
+  show("home");
+}
+
+/* quiz */
+let Q=null;
+const session = (list,mode) => ({list,i:0,mode,res:[],combo:0,best:0,sp:0,fans:0});
+function startMission(){
+  const plan=PLAN[S.daily]||PLAN[15], used=new Set(), per={};
+  KEYS.forEach((k,i)=>per[k]=pickFor(k,plan[i],used));
+  const list=[]; let more=true; while(more){ more=false; for(const k of KEYS){ if(per[k].length){ list.push(per[k].shift()); more=true; } } }
+  Q=session(list,"mission"); renderQ();
+}
+function startPractice(s){ Q=session(pickFor(s,10,new Set()),"practice"); renderQ(); }
+function startRevise(){
+  const list=[];
+  for(const [id,it] of dueList()){ const [s,rid]=id.split("/"); if(s==="mat"){ list.push(asQ("mat",{id,...it.p})); continue; } const r=(BANK[s]||[]).find(x=>x[0]===rid); if(r) list.push(fromBank(s,r)); }
+  Q=session(shuffle(list).slice(0,15),"revise"); renderQ();
+}
+function comboLabel(c){ return c>=8?"Ikonik ×4":c>=5?"On fire ×3":c>=3?"Combo ×2":`Combo ${c}`; }
+const mult = c => c>=8?4:c>=5?3:c>=3?2:1;
+function renderQ(){
+  if(!Q.list.length){ toast("Tiada soalan untuk retake."); renderHome(); return; }
+  const q=Q.list[Q.i], n=Q.list.length;
+  $("v-quiz").innerHTML = `<div class="app">
+    <div class="qbar"><button class="x" id="quit" aria-label="Keluar">×</button><div class="prog"><i style="width:${Math.round(100*Q.i/n)}%"></i></div><span class="count">${Q.i+1}/${n}</span></div>
+    <div class="hud"><span class="combo${Q.combo>=3?" hot":""}" id="combo">${comboLabel(Q.combo)}</span><span class="chip">${ICON.spark} +${Q.sp}</span></div>
+    <div class="card" style="--sc:${SUBJ[q.s].c}">
+      <span class="tag">${sname(q.s)} · ${esc(tlabel(q.s,q.t))}${q.retry?" · cubaan kedua":""}</span>
+      <div class="qtext">${q.q}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.h}</button>`).join("")}</div>
+      <div id="fb"></div>
+    </div></div>`;
+  $("quit").onclick=()=>renderHome();
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  show("quiz");
+}
+const PRAISE=["Serve!","Slay!","Ikonik!","Flawless!","Main character energy!","Bintang!","Tepat sekali!"];
+function answer(i){
+  const q=Q.list[Q.i], ok=q.opts[i].ok, btns=document.querySelectorAll(".opt");
+  btns.forEach((b,j)=>{ b.disabled=true; if(q.opts[j].ok) b.classList.add("ok"); else if(j===i) b.classList.add("bad"); });
+  grade(q,ok);
+  if(!q.retry) Q.res.push({q,ok});
+  let gain=0;
+  if(ok){ Q.combo++; Q.best=Math.max(Q.best,Q.combo); if(!q.retry){ gain=mult(Q.combo); Q.sp+=gain; Q.fans+=10*gain+rnd(0,6); } SFX.ok(Q.combo); sparkle(btns[i], 8+Q.combo*2); }
+  else { Q.combo=0; SFX.bad(); if(!q.retry) Q.list.push({...q, retry:true, opts:shuffle(q.opts.map(o=>({...o})))}); }
+  const cb=$("combo"); cb.textContent=comboLabel(Q.combo); cb.classList.toggle("hot",Q.combo>=3); cb.classList.add("bump"); setTimeout(()=>cb.classList.remove("bump"),200);
+  const right=q.opts.find(o=>o.ok).h;
+  $("fb").innerHTML = `<div class="fb ${ok?"ok":"bad"}"><h3>${ok?`${pick(PRAISE)}${gain?` +${gain} kilauan`:""}`:"Hampir! Ini jawapannya:"}</h3>
+    ${ok?"":`<p><b>${right}</b></p>`}<p>${q.x}</p>
+    ${!ok&&!q.retry?`<p class="muted" style="font-size:.9rem">Soalan ini akan muncul semula di hujung rehearsal.</p>`:""}
+    <button class="next" id="next">${Q.i+1<Q.list.length?"Seterusnya":"Curtain call"}</button></div>`;
+  $("next").onclick=()=>{ Q.i++; if(Q.i<Q.list.length) renderQ(); else finish(); };
+  $("next").focus({preventScroll:true});
+  $("fb").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"nearest"});
+  save();
+}
+function finish(){
+  const t=today(); let first=false, streakMsg="", unlocked=false;
+  const c=Q.res.filter(r=>r.ok).length, n=Q.res.length;
+  if(Q.mode==="mission" && S.lastMission!==t){
+    first=true;
+    if(S.lastMission===addDays(t,-1)) S.streak++;
+    else if(S.lastMission===addDays(t,-2) && S.freezeWk!==weekKey(t)){ S.streak++; S.freezeWk=weekKey(t); streakMsg="Hari rehat mingguan digunakan, streak kamu selamat. "; }
+    else S.streak=1;
+    S.bestStreak=Math.max(S.bestStreak,S.streak); S.lastMission=t; S.days++;
+    Q.sp+=15; if(S.ep<EPISODES.length){ S.ep++; unlocked=true; }
+    streakMsg += S.streak>1 ? `Streak ${S.streak} hari!` : "Streak baharu bermula. Datang lagi esok!";
+  }
+  const w=wkRec(weekKey()); w.fans+=Q.fans; if(Q.mode==="mission") w.days[t]=1;
+  S.sp+=Q.sp; S.earned+=Q.sp; S.bestCombo=Math.max(S.bestCombo,Q.best); save();
+  SFX.clap();
+  const wrong=Q.res.filter(r=>!r.ok), awards=[];
+  if(c===n&&n) awards.push("Flawless");
+  if(Q.best>=5) awards.push(`Combo ${Q.best}`);
+  if(n&&c/n>=0.8&&c<n) awards.push("Standing ovation");
+  if(first) awards.push("Bonus rehearsal +15");
+  $("v-done").innerHTML = `<div class="app"><div class="card done">
+    <p class="label">Curtain call</p>
+    <div class="bigscore">${c}/${n}</div>
+    <h1>${c===n&&n?"Flawless performance!":c>=n*0.7?"Penonton bersorak!":"Rehearsal yang bagus!"}</h1>
+    <div class="gain"><span class="chip" style="background:var(--sunk)">${ICON.spark} +${Q.sp} kilauan</span><span class="chip" style="background:var(--sunk)">+${Q.fans} peminat</span></div>
+    ${awards.length?`<div class="awards">${awards.map(a=>`<span>${a}</span>`).join("")}</div>`:""}
+    ${streakMsg?`<p class="muted">${streakMsg}</p>`:""}
+    ${unlocked?`<button class="cta" id="watch">Tonton Episod ${S.ep}: ${esc(EPISODES[S.ep-1].t)}</button>`:""}
+    ${wrong.length?`<div class="wronglist"><h3>Nota untuk diingat</h3>${wrong.map(r=>{ const tmp=document.createElement("div"); tmp.innerHTML=r.q.q; tmp.querySelectorAll(".passage").forEach(p=>p.remove()); return `<div><b>${esc(tmp.textContent.slice(0,150))}</b><br>${r.q.opts.find(o=>o.ok).h.replace(/\.$/,"")}. ${r.q.x}</div>`; }).join("")}</div>`:""}
+    <button class="next" id="home" style="align-self:center">${unlocked?"Nanti dulu":"Ke laman utama"}</button>
+  </div></div>`;
+  if(unlocked){ $("watch").onclick=()=>renderEpisode(S.ep-1); setTimeout(SFX.unlock,700); }
+  $("home").onclick=renderHome;
+  show("done");
+}
+
+/* episode player */
+let EPV=null;
+function lineHTML(l){
+  const k=l.includes("|")?l.split("|")[0]:null, txt=esc(fill(k?l.slice(k.length+1):l));
+  if(!k) return `<div class="ln nar">${txt}</div>`;
+  if(k==="{name}") return `<div class="ln say me"><span class="who">${avatarSVG(S.look,{face:1})}</span><div class="bub"><b>${esc(S.name)}</b>${txt}</div></div>`;
+  const c=CAST[k]; return `<div class="ln say"><span class="who" style="background:${c.c}">${esc(c.n[0])}</span><div class="bub"><b style="color:${c.c};filter:brightness(1.5)">${esc(c.n)}</b>${txt}</div></div>`;
+}
+function renderEpisode(i){
+  const e=EPISODES[i]; EPV={i,step:0,pick:null,seq:e.lines.map(l=>({k:"l",v:l}))};
+  $("v-ep").innerHTML = `<div class="app"><div class="ep">
+    <div class="top"><div><p class="label">Musim ${e.s} · Episod ${i+1}</p><h1>${esc(e.t)}</h1></div><button class="ghost" id="epx" style="background:transparent;color:var(--stage-ink);border-color:rgba(255,255,255,.3)">Tutup</button></div>
+    <div class="lines" id="lines"></div><div id="epc"></div>
+    <button class="tap" id="tap">Ketik untuk sambung</button></div></div>`;
+  $("epx").onclick=renderHome; $("tap").onclick=epNext;
+  show("ep"); epNext();
+}
+function epNext(){
+  const e=EPISODES[EPV.i], box=$("lines"), tap=$("tap");
+  if(EPV.step<EPV.seq.length){ const it=EPV.seq[EPV.step++]; box.insertAdjacentHTML("beforeend", it.k==="l"?lineHTML(it.v):""); SFX.snap(); box.lastElementChild&&box.lastElementChild.scrollIntoView({behavior:reduce()?"auto":"smooth",block:"nearest"});
+    if(EPV.step>=EPV.seq.length && EPV.pick===null){ tap.hidden=true; showChoice(); }
+    else if(EPV.step>=EPV.seq.length && EPV.pick!==null){ tap.hidden=true; showHook(); }
+    return; }
+}
+const TRAIT={berani:"Berani",setia:"Setia kawan",kreatif:"Kreatif"};
+function showChoice(){
+  const e=EPISODES[EPV.i], prev=S.choice[EPV.i];
+  $("epc").innerHTML=`<div class="choices"><p class="ask">${esc(fill(e.ask))}</p>${e.c.map((c,j)=>`<button class="choice${prev===j?" picked":""}" data-c="${j}">${esc(fill(c.l))}<small>${TRAIT[c.tr]}</small></button>`).join("")}</div>`;
+  $("epc").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"nearest"});
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.c, c=e.c[j];
+    if(S.choice[EPV.i]===undefined){ S.traits[c.tr]=(S.traits[c.tr]||0)+1; }
+    S.choice[EPV.i]=j; S.watched=Math.max(S.watched,EPV.i+1); save();
+    EPV.pick=j; $("epc").innerHTML=""; EPV.seq.push({k:"l",v:`{name}|${c.l}`}, ...c.r.map(v=>({k:"l",v})));
+    const tap=$("tap"); tap.hidden=false; epNext();
+  });
+}
+function showHook(){
+  const e=EPISODES[EPV.i], last=EPV.i===EPISODES.length-1, more=EPV.i+1<S.ep;
+  $("epc").innerHTML=`<p class="hook">${esc(fill(e.hook))}</p><p class="tbc">Bersambung</p>
+    <p style="text-align:center;opacity:.85">${last?"Itu episod terakhir buat masa ini. Musim 4 akan datang!":more?"Episod seterusnya sudah dibuka.":`Episod ${EPV.i+2} dibuka selepas rehearsal ${S.lastMission===today()?"esok":"seterusnya"}.`}</p>
+    <div class="row" style="justify-content:center">${more?`<button class="cta" id="epn" style="animation:none">Episod ${EPV.i+2}</button>`:""}<button class="btn sec" id="eph">Laman utama</button></div>`;
+  SFX.unlock();
+  $("eph").onclick=renderHome; if(more) $("epn").onclick=()=>renderEpisode(EPV.i+1);
+  $("epc").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"nearest"});
+}
+function renderSeries(){
+  const top=Object.entries(S.traits).sort((a,b)=>b[1]-a[1])[0], persona = top && top[1] ? {berani:"Si Berani",setia:"Kawan Paling Setia",kreatif:"Jiwa Kreatif"}[top[0]] : "Belum ditentukan";
+  $("v-series").innerHTML=`<div class="app">
+    <div class="top"><div><p class="label">Akademi Seri Bintang</p><h1>Siri saya</h1></div><button class="ghost" id="back">Kembali</button></div>
+    <div class="panel"><p class="label">Watak kamu</p><h2>${persona}</h2><div class="chips">${Object.entries(TRAIT).map(([k,l])=>`<span class="chip" style="background:var(--sunk)">${l} · ${S.traits[k]||0}</span>`).join("")}</div><p class="muted" style="font-size:.9rem">Setiap pilihan dalam episod membentuk watak kamu.</p></div>
+    <div class="panel"><h2>Episod</h2><div class="series">${EPISODES.map((e,i)=>`<button data-ep="${i}"${i<S.ep?"":" disabled"}><span class="no">${i+1}</span><span><b>${i<S.ep?esc(e.t):"Terkunci"}</b><br><small class="muted">Musim ${e.s}${i<S.watched?" · sudah ditonton":i<S.ep?" · baharu!":""}</small></span><span class="muted">${i<S.ep?"▶":""}</span></button>`).join("")}</div></div>
+  </div>`;
+  $("back").onclick=renderHome;
+  document.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>renderEpisode(+b.dataset.ep));
+  show("series");
+}
+
+/* studio */
+let STU={cat:"hair",buy:null};
+function renderStudio(){
+  const L=S.look, tud=isTud(L);
+  const cats=CAT.filter(c=>!(c.hairOnly&&tud)&&!(c.tudOnly&&!tud));
+  if(!cats.find(c=>c.k===STU.cat)) STU.cat=cats[0].k;
+  const c=catOf(STU.cat);
+  const colourCat = c.items.some(i=>i.c) && !["shadow","blush"].includes(c.k);
+  $("v-studio").innerHTML=`<div class="app">
+    <div class="top"><div><p class="label">Gaya kamu, cara kamu</p><h1>Glam Studio</h1></div><button class="ghost" id="back">Kembali</button></div>
+    <div class="studio-top"><div class="av">${avatarSVG(STU.buy?Object.assign({},L,{[c.k]:STU.buy}):L)}</div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <span class="chip" style="align-self:flex-start">${ICON.spark} ${S.sp} kilauan</span>
+        <p class="muted" style="font-size:.9rem">Kumpul kilauan dengan menjawab betul. Combo panjang beri lebih banyak. Ketik item berkunci untuk cuba dulu.</p>
+        <div id="buybar"></div>
+      </div></div>
+    <div class="tabs" role="group" aria-label="Kategori">${cats.map(k=>`<button data-cat="${k.k}" aria-pressed="${k.k===STU.cat}">${k.l}</button>`).join("")}</div>
+    <div class="items">${c.items.map(it=>{ const own=owns(c.k,it.id), on=L[c.k]===it.id;
+      const pv = colourCat ? `<span class="sw" style="background:${it.c2?`linear-gradient(135deg,${it.c} 45%,${it.c2})`:it.c}"></span>` : `<span class="pv">${avatarSVG(Object.assign({},L,{[c.k]:it.id}),{face:["lips","shadow","liner","blush"].includes(c.k)})}</span>`;
+      return `<button class="item${own?"":" locked"}" data-it="${it.id}" aria-pressed="${on||STU.buy===it.id}">${pv}<small>${esc(it.l)}</small>${own?"":`<span class="price">${it.p}</span>`}</button>`; }).join("")}</div>
+  </div>`;
+  if(STU.buy){ const it=itemOf(c.k,STU.buy), can=S.sp>=it.p;
+    $("buybar").innerHTML=`<div class="buy"><div><b>${esc(it.l)}</b><br><small class="muted">${can?`${it.p} kilauan`:`Perlu ${it.p-S.sp} kilauan lagi`}</small></div><div class="row"><button class="btn" id="buyYes"${can?"":" disabled"}>Buka</button><button class="btn sec" id="buyNo">Batal</button></div></div>`;
+    $("buyYes").onclick=()=>{ S.sp-=it.p; S.own[c.k+":"+it.id]=1; S.look[c.k]=it.id; STU.buy=null; save(); SFX.unlock(); toast(`${it.l} dibuka!`); renderStudio(); };
+    $("buyNo").onclick=()=>{ STU.buy=null; renderStudio(); };
+  }
+  $("back").onclick=()=>{ STU.buy=null; renderHome(); };
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ STU.cat=b.dataset.cat; STU.buy=null; renderStudio(); });
+  document.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{ const id=b.dataset.it; if(owns(c.k,id)){ S.look[c.k]=id; STU.buy=null; save(); SFX.snap(); } else STU.buy=id; renderStudio(); });
+  show("studio");
+}
+
+/* dance-off */
+let DN=null;
+function danceItem(){
+  const s=pick(["mat","bm","bi","pi","sn","sj","sj"]);
+  let q, opts;
+  if(s==="mat"){ const g=genMath(); q=g.q; opts=g.o; }
+  else { let r, g=0; do{ r=pick(BANK[s]); }while(g++<20 && String(Array.isArray(r[2])?r[2][0]:r[2]).includes("\n\n")); const L=EN(s)?1:0, pl=v=>Array.isArray(v)?v[L]:v; q=esc(pl(r[2])); opts=r[3].map(o=>esc(pl(o))); }
+  const truth=Math.random()<0.5; return {s,q,a:truth?opts[0]:pick(opts.slice(1)),truth,right:opts[0]};
+}
+function startDance(){
+  if(S.lastMission!==today()){ toast("Siapkan rehearsal hari ini dulu."); return; }
+  DN={t0:performance.now(),dur:45000,n:0,c:0,combo:0,item:danceItem(),timer:null,beat:null,over:false};
+  $("v-dance").innerHTML=`<div class="app"><div class="dance" id="dfloor"><div class="floor"></div>
+    <div class="top" style="position:relative;z-index:1"><div><p class="label" style="color:var(--glow)">Dance-Off</p><h2 id="dscore">0 langkah</h2></div><button class="ghost" id="dx" style="background:transparent;color:var(--stage-ink);border-color:rgba(255,255,255,.3)">Berhenti</button></div>
+    <div class="tbar" style="position:relative;z-index:1"><i id="dtime" style="width:100%"></i></div>
+    <div class="dq" id="dq"></div>
+    <div class="tf"><button class="y" id="dy">Betul</button><button class="n" id="dn">Salah</button></div>
+    <p style="position:relative;z-index:1;opacity:.75;font-size:.88rem;text-align:center">Adakah jawapan ini betul? Kekunci ← betul, → salah.</p>
+  </div></div>`;
+  show("dance"); danceShow();
+  $("dx").onclick=()=>danceEnd(true); $("dy").onclick=()=>danceAns(true); $("dn").onclick=()=>danceAns(false);
+  let k=0; DN.beat=setInterval(()=>{ const f=$("dfloor"); if(!f){ return; } f.classList.toggle("beat"); if(k++%2===0) SFX.kick(); else SFX.snap(); },300);
+  DN.timer=setInterval(()=>{ const left=DN.dur-(performance.now()-DN.t0); const el=$("dtime"); if(el) el.style.width=Math.max(0,100*left/DN.dur)+"%"; if(left<=0) danceEnd(false); },100);
+}
+function danceShow(){ const it=DN.item; $("dq").innerHTML=`<span class="label" style="color:var(--glow)">${sname(it.s)}</span><div class="q">${it.q}</div><div class="a">→ ${it.a}</div>`; }
+function danceAns(v){
+  if(!DN||DN.over) return; const ok = v===DN.item.truth, f=$("dfloor"); DN.n++;
+  if(ok){ DN.c++; DN.combo++; SFX.ok(DN.combo); } else { DN.combo=0; SFX.bad(); }
+  f.classList.remove("flash-ok","flash-bad"); void f.offsetWidth; f.classList.add(ok?"flash-ok":"flash-bad");
+  $("dscore").textContent=`${DN.c} langkah${DN.combo>=3?` · combo ${DN.combo}`:""}`;
+  DN.item=danceItem(); danceShow();
+}
+function danceEnd(quit){
+  if(!DN||DN.over) return; DN.over=true; clearInterval(DN.timer); clearInterval(DN.beat);
+  if(quit && DN.n<3){ renderHome(); return; }
+  const t=today(); let gain=0; const rec=DN.c>S.danceBest;
+  if(S.danceDay!==t){ gain=Math.min(30,DN.c*2); S.danceDay=t; S.sp+=gain; S.earned+=gain; }
+  if(rec) S.danceBest=DN.c; save(); SFX.clap();
+  $("v-dance").innerHTML=`<div class="app"><div class="card done"><p class="label">Dance-Off tamat</p><div class="bigscore">${DN.c}</div><h1>${rec?"Rekod baharu!":DN.c>=15?"Gerak tari power!":"Nice moves!"}</h1>
+    <p>${DN.c} betul daripada ${DN.n}.${gain?` +${gain} kilauan.`:" Kilauan Dance-Off hari ini sudah dituntut."}</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="again">Main lagi</button><button class="btn sec" id="dh">Laman utama</button></div></div></div>`;
+  $("again").onclick=startDance; $("dh").onclick=renderHome;
+}
+document.addEventListener("keydown",e=>{ if($("v-dance").hidden||!DN||DN.over) return; if(e.key==="ArrowLeft"){ e.preventDefault(); danceAns(true); } if(e.key==="ArrowRight"){ e.preventDefault(); danceAns(false); } });
+
+/* parent */
+function renderGate(){
+  const set=!S.pin;
+  $("v-parent").innerHTML=`<div class="app"><div class="top"><h1>Untuk ibu dan ayah</h1><button class="ghost" id="back">Kembali</button></div>
+  <div class="panel"><p>${set?"Cipta PIN 4 digit untuk ruang ibu bapa. Simpan PIN ini, jangan kongsi.":"Masukkan PIN ibu bapa."}</p>
+  <form id="gf" class="row"><input id="gate-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN" style="font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:120px;letter-spacing:.3em"><button class="btn">${set?"Simpan PIN":"Masuk"}</button></form><p class="muted" id="gate-msg"></p></div></div>`;
+  $("back").onclick=renderHome;
+  $("gf").onsubmit=e=>{ e.preventDefault(); const v=$("gate-pin").value.trim();
+    if(!/^\d{4}$/.test(v)){ $("gate-msg").textContent="PIN mesti 4 digit."; return; }
+    if(set){ S.pin=v; save(); renderParent(); } else if(v===S.pin) renderParent(); else $("gate-msg").textContent="PIN salah. Cuba lagi."; };
+  show("parent"); $("gate-pin").focus();
+}
+function renderParent(){
+  const t=today(), days=Array.from({length:14},(_,i)=>addDays(t,i-13));
+  const tot=Object.values(S.log).reduce((s,v)=>({a:s.a+v.a,c:s.c+v.c}),{a:0,c:0});
+  const bars=KEYS.map(k=>{ const v=Object.entries(S.topic).filter(([kk])=>kk.startsWith(k+":")).reduce((s,[,x])=>({a:s.a+x.a,c:s.c+x.c}),{a:0,c:0});
+    return `<div class="bar" style="--sc:${SUBJ[k].c}"><span>${SUBJ[k].bm}</span><div class="track"><i style="width:${pct(v.c,v.a)}%"></i></div><span>${v.a?pct(v.c,v.a)+"% · "+v.a:"—"}</span></div>`; }).join("");
+  const weak=Object.entries(S.topic).filter(([,v])=>v.a>=4).map(([k,v])=>({k,acc:v.c/v.a,a:v.a})).sort((x,y)=>x.acc-y.acc).slice(0,4);
+  $("v-parent").innerHTML=`<div class="app">
+  <div class="top"><h1>Untuk ibu dan ayah</h1><button class="ghost" id="back">Kembali</button></div>
+  <div class="panel"><h2>Ringkasan</h2>
+    <div class="duo"><div class="tile" style="background:var(--bg)"><span class="label">Streak / terbaik</span><span class="big">${streakNow()} / ${S.bestStreak} hari</span></div>
+    <div class="tile" style="background:var(--bg)"><span class="label">Soalan · ketepatan</span><span class="big">${tot.a} · ${tot.a?pct(tot.c,tot.a)+"%":"—"}</span></div></div>
+    <div><p class="label" style="margin-bottom:6px">14 hari lepas (soalan sehari)</p><div class="days">${days.map(d=>{ const v=S.log[d]; return `<div class="day ${v&&v.a?"on":""}" title="${d}">${v&&v.a?v.a:""}</div>`; }).join("")}</div></div>
+    <p class="muted" style="font-size:.9rem">Episod dibuka: ${S.ep}/${EPISODES.length}. Satu hari rehat seminggu tidak memutuskan streak.</p></div>
+  <div class="panel"><h2>Ketepatan ikut subjek</h2><div class="bars">${bars}</div></div>
+  <div class="panel"><h2>Topik paling lemah</h2>${weak.length?`<div class="weak">${weak.map(w=>{ const [s,tp]=w.k.split(":"); return `<div><span>${SUBJ[s].short} · ${esc(tlabel(s,tp))}</span><span>${Math.round(w.acc*100)}% (${w.a})</span></div>`; }).join("")}</div>`:`<p class="muted">Perlu sekurang-kurangnya 4 soalan bagi satu topik.</p>`}
+    <p class="muted">${dueList().length} soalan dalam senarai retake hari ini.</p></div>
+  <div class="panel"><h2>Tetapan</h2>
+    <form id="pf" class="form">
+      <label class="field">Nama anak<input id="p-name" value="${esc(S.name)}" maxlength="16"></label>
+      <label class="field">Soalan setiap rehearsal<select id="p-daily">${[10,15,20].map(n=>`<option${S.daily===n?" selected":""}>${n}</option>`).join("")}</select></label>
+      <label class="field">Bahasa Matematik & Sains<select id="p-lang"><option value="bm"${S.lang==="bm"?" selected":""}>Bahasa Melayu</option><option value="en"${S.lang==="en"?" selected":""}>English (DLP)</option></select></label>
+      <label class="field">Bunyi<select id="p-sound"><option value="1"${S.sound?" selected":""}>Hidup</option><option value="0"${S.sound?"":" selected"}>Mati</option></select></label>
+      <label class="field">Hari untuk ganjaran<input id="p-goal" type="number" min="3" max="100" value="${S.goalDays}"></label>
+      <label class="field">Ganjaran sebenar<input id="p-reward" value="${esc(S.reward)}" maxlength="60"></label>
+      <div class="row"><button class="btn">Simpan</button></div>
+    </form></div>
+  <div class="panel"><h2>Ganjaran</h2><p>${S.days} / ${S.goalDays} hari rehearsal siap.</p>
+    <div class="row"><button class="btn" id="paid"${S.days<S.goalDays?" disabled":""}>Ganjaran sudah diberi (mula kiraan baharu)</button></div></div>
+  <div class="panel"><h2>Hadiah kilauan</h2><p class="muted">Beri kilauan tambahan untuk usaha luar app (contoh: markah ujian bagus).</p>
+    <div class="row">${[20,50,100].map(n=>`<button class="btn sec" data-gift="${n}">+${n}</button>`).join("")}</div></div>
+  <div class="panel"><h2>Padam kemajuan</h2><p class="muted">Kemajuan disimpan dalam pelayar pada peranti ini sahaja.</p>
+    <div class="row" id="resetRow"><button class="btn sec" id="reset">Padam semua kemajuan</button></div></div>
+  </div>`;
+  $("back").onclick=renderHome;
+  $("pf").onsubmit=e=>{ e.preventDefault(); S.name=$("p-name").value.trim()||S.name; S.daily=+$("p-daily").value; S.lang=$("p-lang").value; S.sound=$("p-sound").value==="1";
+    S.goalDays=Math.max(3,Math.min(100,Math.round(+$("p-goal").value)||20)); S.reward=$("p-reward").value.trim()||DEF.reward; save(); toast("Tetapan disimpan"); renderParent(); };
+  $("paid").onclick=()=>{ if(S.days>=S.goalDays){ S.days-=S.goalDays; save(); toast("Ganjaran direkodkan"); renderParent(); } };
+  document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.gift; S.sp+=n; S.earned+=n; save(); toast(`+${n} kilauan dihadiahkan`); });
+  $("reset").onclick=()=>{ $("resetRow").innerHTML=`<p style="flex-basis:100%">Padam semua kilauan, episod, koleksi dan rekod? Ini tidak boleh dibatalkan.</p><button class="btn danger" id="resetYes">Ya, padam</button><button class="btn sec" id="resetNo">Batal</button>`;
+    $("resetYes").onclick=()=>{ const keep={pin:S.pin,lang:S.lang,daily:S.daily,goalDays:S.goalDays,reward:S.reward}; S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep); save(); toast("Kemajuan dipadam"); renderOnb(); };
+    $("resetNo").onclick=renderParent; };
+  show("parent");
+}
+
+if(S.onb) renderHome(); else renderOnb();
+</script>
