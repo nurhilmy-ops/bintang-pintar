@@ -1,0 +1,1124 @@
+<title>Bintang Pintar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
+<style>
+/* Layout: one-column tablet app, max 720px; home → quiz → results; parent view behind a sum gate. */
+:root{
+  --bg:#EAF3EF; --surface:#FFFFFF; --sunk:#DCEAE4; --ink:#14302A; --muted:#566D66; --line:#C4D8D0;
+  --sun:#F2A900; --leaf:#167A50; --leaf-ink:#FFFFFF;
+  --ok:#1C8F52; --ok-bg:#DDF3E6; --bad:#C8423B; --bad-bg:#FBE3E1;
+  --c-mat:#2D66D4; --c-bm:#D9542B; --c-bi:#7349CC; --c-pi:#0E8A62; --c-sn:#0A8C99;
+  --f-display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-jawi:"Noto Naskh Arabic", "Geeza Pro", "Arial", serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1C19; --surface:#162925; --sunk:#1F3631; --ink:#E6F1EC; --muted:#9BB3AB; --line:#2C4842;
+  --sun:#FFC233; --leaf:#2FA872; --leaf-ink:#06140F;
+  --ok:#4CC584; --ok-bg:#163A28; --bad:#F07A72; --bad-bg:#3D1E1C;
+  --c-mat:#6B9BFF; --c-bm:#FF8A5E; --c-bi:#A887FF; --c-pi:#3BC796; --c-sn:#3CC3CF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1C19; --surface:#162925; --sunk:#1F3631; --ink:#E6F1EC; --muted:#9BB3AB; --line:#2C4842;
+  --sun:#FFC233; --leaf:#2FA872; --leaf-ink:#06140F;
+  --ok:#4CC584; --ok-bg:#163A28; --bad:#F07A72; --bad-bg:#3D1E1C;
+  --c-mat:#6B9BFF; --c-bm:#FF8A5E; --c-bi:#A887FF; --c-pi:#3BC796; --c-sn:#3CC3CF; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+.app{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:2rem;font-weight:800} h2{font-size:1.35rem;font-weight:700} h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.muted{color:var(--muted)}
+.label{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ghost{padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-size:.9rem;font-weight:700;color:var(--muted);background:var(--surface)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-family:var(--f-display);font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
+.stat .star{color:var(--sun)}
+.meter{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.mission{background:var(--leaf);color:var(--leaf-ink);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.mission::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:var(--sun);opacity:.28}
+.mission h2{font-size:1.8rem}
+.mission .go{align-self:flex-start;background:var(--sun);color:#1D1600;font-family:var(--f-display);font-weight:800;font-size:1.35rem;padding:12px 26px;border-radius:999px;position:relative;z-index:1;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.mission .go:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.mix{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.mix span{font-size:.8rem;font-weight:700;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:99px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.subj{background:var(--surface);border-radius:var(--r);padding:14px;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid transparent;min-width:0}
+.subj:hover{border-color:var(--line)}
+.badge{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:1.05rem;color:#fff;background:var(--sc)}
+.subj div{min-width:0}
+.subj b{display:block;font-family:var(--f-display);font-size:1.1rem;line-height:1.15}
+.subj small{color:var(--muted);font-size:.85rem}
+.revise{background:var(--surface);border-radius:var(--r);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+/* quiz */
+.qbar{display:flex;align-items:center;gap:12px}
+.qbar .x{width:44px;height:44px;border-radius:50%;background:var(--surface);font-size:1.4rem;font-weight:700;flex:none}
+.prog{flex:1;height:14px;border-radius:99px;background:var(--surface);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--leaf);border-radius:99px;transition:width .3s}
+.count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);flex:none}
+.card{background:var(--surface);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.chip{align-self:flex-start;color:#fff;background:var(--sc);font-weight:700;font-size:.82rem;padding:4px 12px;border-radius:99px}
+.qtext{font-family:var(--f-display);font-weight:700;font-size:1.65rem;line-height:1.25;white-space:pre-line}
+.qtext .passage{display:block;font-family:var(--f-body);font-weight:400;font-size:1.05rem;line-height:1.5;background:var(--sunk);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.jawi{font-family:var(--f-jawi);font-size:2.6rem;line-height:1;vertical-align:middle;padding:0 .15em}
+.visual{display:flex;justify-content:center}
+.visual svg{max-width:100%;height:auto}
+.speak{align-self:flex-start;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--sunk);font-weight:700;font-size:.9rem}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:16px 14px;font-size:1.3rem;font-weight:700;text-align:center;min-height:72px;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s;min-width:0;overflow-wrap:anywhere}
+.opt:not(:disabled):hover{border-color:var(--sc)}
+.opt:not(:disabled):active{transform:scale(.97)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.bad){opacity:.5}
+.fb{border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.fb.ok{background:var(--ok-bg)} .fb.bad{background:var(--bad-bg)}
+.fb h3{font-size:1.4rem} .fb.ok h3{color:var(--ok)} .fb.bad h3{color:var(--bad)}
+.next{align-self:flex-end;background:var(--leaf);color:var(--leaf-ink);font-family:var(--f-display);font-weight:800;font-size:1.2rem;padding:10px 26px;border-radius:999px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-variant-numeric:tabular-nums;vertical-align:middle}
+.frac span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 2px}
+.frac span:last-child{padding-top:2px}
+/* done */
+.done{text-align:center;align-items:center}
+.bigstar{font-size:4.5rem;line-height:1;color:var(--sun);font-family:var(--f-display)}
+.wronglist{text-align:left;align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.wronglist div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:.95rem}
+/* parent */
+.panel{background:var(--surface);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:700;color:var(--muted);min-width:0}
+.field input,.field select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:400;width:100%;box-sizing:border-box}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--leaf);color:var(--leaf-ink);font-weight:700;padding:10px 18px;border-radius:12px}
+.btn.sec{background:var(--sunk);color:var(--ink)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.day{aspect-ratio:1;border-radius:6px;background:var(--sunk);display:grid;place-items:center;font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;max-width:100%}
+.day.on{background:var(--leaf);color:var(--leaf-ink)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:.95rem}
+.bar .track{height:14px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--sc);border-radius:99px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.weak{display:flex;flex-direction:column;gap:6px}
+.weak div{display:flex;justify-content:space-between;gap:10px;background:var(--bad-bg);padding:8px 12px;border-radius:10px;font-weight:700}
+.weak div span:last-child{color:var(--bad);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:20}
+.gate{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.gate input{font:inherit;font-size:1.3rem;width:140px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+/* football */
+.pitch{background:repeating-linear-gradient(90deg,#2C8A49 0 44px,#277E42 44px 88px);color:#fff}
+.kickoff{border-radius:24px;padding:18px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;overflow:hidden}
+.kickoff .jersey{width:100%;height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
+.kickoff .body{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kickoff h2{font-size:1.7rem}
+.kickoff .go{align-self:flex-start;background:var(--sun);color:#1D1600;font-family:var(--f-display);font-weight:800;font-size:1.35rem;padding:12px 26px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.kickoff .go:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kickoff .mix span{background:rgba(0,0,0,.22)}
+.ballic{width:1em;height:1em;vertical-align:-.12em}
+.scene{border-radius:18px;overflow:hidden;line-height:0;margin:-6px -6px 0}
+.scene svg{width:100%;height:auto;display:block}
+#keeper,#ball,#player,#net,#banner{transform-box:fill-box;transform-origin:center}
+.score{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.score .board{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 12px}
+.score .board b{font-size:1.35rem;min-width:1.2em;text-align:center}
+.score small{font-family:var(--f-body);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.ycard{display:inline-block;width:14px;height:19px;border-radius:2px;background:#FFD400;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);vertical-align:-3px}
+.booking{display:flex;gap:16px;align-items:center;background:#1E2A24;color:#FFF;border-radius:16px;padding:14px 16px}
+.booking b{color:#FFD400;font-family:var(--f-display);font-size:1.25rem}
+.booking .big{flex:none;width:44px;height:60px;border-radius:5px;background:#FFD400;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(-8deg);animation:card .5s ease-out}
+@keyframes card{from{transform:rotate(-30deg) scale(.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.final{display:flex;align-items:center;justify-content:center;gap:14px;font-family:var(--f-display);font-weight:800;flex-wrap:wrap}
+.final .num{font-size:3.6rem;line-height:1;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 18px;font-variant-numeric:tabular-nums}
+.final .who{font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;max-width:9em;overflow-wrap:anywhere}
+.awards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.awards span{background:var(--sunk);border-radius:99px;padding:6px 14px;font-weight:700}
+.mute{width:44px;height:44px;border-radius:50%;background:var(--surface);flex:none;display:grid;place-items:center}
+/* league */
+.crest{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-family:var(--f-display);font-weight:800;font-size:.75rem;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 0 3px rgba(0,0,0,.15)}
+.crest.cupc{background:#FFF3C4}
+.kickoff .mix{align-items:center}
+.cab{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:6px 12px;font-size:.85rem;line-height:1.25;flex:none}
+.cab b{font-family:var(--f-display);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.fixtures{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.fx{background:var(--bg);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;border:2px solid transparent;min-width:0}
+.fx small{font-size:.72rem;line-height:1.2;color:var(--muted)}
+.fx small b{color:var(--ink)}
+.fx.now{border-color:var(--sun)}
+.fx.win{background:var(--ok-bg)} .fx.win small b{color:var(--ok)}
+.fx.loss{background:var(--bad-bg)} .fx.loss small b{color:var(--bad)}
+.fx.draw{background:var(--sunk)}
+.fx.cup{background:#FFF3C4;color:#3A2E00} .fx.cup small, .fx.cup small b, .fx.cup .label{color:#3A2E00}
+.ltable{overflow-x:auto}
+.ltable table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.ltable th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center;padding:6px 4px;border-bottom:2px solid var(--line)}
+.ltable td{text-align:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.ltable .tm{text-align:left}
+.ltable td.tm{display:flex;align-items:center;gap:8px;min-width:0}
+.ltable td.tm span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltable td .crest{width:24px;height:24px;font-size:.62rem}
+.ltable tr.me td{background:var(--ok-bg);font-weight:700}
+.need{font-family:var(--f-body);font-size:.85rem;font-weight:700;background:var(--sun);color:#1D1600;padding:4px 12px;border-radius:99px}
+.result{align-self:stretch;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.result.win{background:var(--ok-bg)} .result.win h2{color:var(--ok)}
+.result.draw{background:var(--sunk)}
+.result.loss{background:var(--bad-bg)} .result.loss h2{color:var(--bad)}
+.result h2{font-size:1.6rem}
+.bigcup svg{width:96px;height:96px;animation:card .6s ease-out}
+.done .league{align-self:stretch;text-align:left;background:var(--bg)}
+@media (max-width:520px){
+  body{font-size:17px}
+  .fixtures{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ltable table{font-size:.85rem}
+  .ltable td,.ltable th{padding:6px 2px}
+  .league > .top{flex-wrap:wrap}
+  .kickoff{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px}
+  .kickoff h2{font-size:1.35rem}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .stat{padding:10px}
+  .stat b{font-size:1.5rem}
+  .opts{grid-template-columns:1fr}
+  .qtext{font-size:1.4rem}
+  .bar{grid-template-columns:100px minmax(0,1fr) 60px}
+  .days{gap:2px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app" id="app">
+  <section id="v-home"></section>
+  <section id="v-quiz" hidden></section>
+  <section id="v-done" hidden></section>
+  <section id="v-parent" hidden></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ===================== QUESTION BANKS (first option is always the correct one; options are shuffled on screen) ===================== */
+const BANK = {
+bm: [
+["b01","ejaan","Pilih ejaan yang betul.",["sekolah","sekola","skolah","sekollah"],"Ejaan yang betul ialah ‘sekolah’."],
+["b02","ejaan","Pilih ejaan yang betul.",["kerusi","kerussi","krusi","kerusie"],"Ejaan yang betul ialah ‘kerusi’."],
+["b03","ejaan","Pilih ejaan yang betul.",["perpustakaan","perpustakan","pepustakaan","perpustaka"],"Ejaan yang betul ialah ‘perpustakaan’."],
+["b04","ejaan","Pilih ejaan yang betul.",["jambatan","jembatan","jambattan","jambtan"],"Ejaan yang betul ialah ‘jambatan’."],
+["b05","ejaan","Pilih ejaan yang betul.",["kereta api","keretapi","kreta api","kereta-api"],"‘Kereta api’ dieja sebagai dua perkataan."],
+["b06","ejaan","Pilih ejaan yang betul.",["kelmarin","kelmarein","kemarin","kelmaren"],"Ejaan yang betul ialah ‘kelmarin’."],
+["b07","sinonim","Apakah maksud yang sama (sinonim) bagi ‘pandai’?",["bijak","malas","lambat","lemah"],"Pandai = bijak."],
+["b08","sinonim","Apakah sinonim bagi ‘cantik’?",["jelita","hodoh","kotor","besar"],"Cantik = jelita."],
+["b09","sinonim","Apakah sinonim bagi ‘gembira’?",["riang","sedih","marah","takut"],"Gembira = riang."],
+["b10","sinonim","Apakah sinonim bagi ‘laju’?",["pantas","perlahan","berat","rendah"],"Laju = pantas."],
+["b11","sinonim","Apakah sinonim bagi ‘kawan’?",["sahabat","musuh","jiran","guru"],"Kawan = sahabat."],
+["b12","sinonim","Apakah sinonim bagi ‘mula’?",["awal","akhir","tamat","habis"],"Mula = awal."],
+["b13","antonim","Apakah lawan (antonim) bagi ‘tinggi’?",["rendah","panjang","besar","jauh"],"Lawan tinggi ialah rendah."],
+["b14","antonim","Apakah antonim bagi ‘rajin’?",["malas","pandai","kuat","cepat"],"Lawan rajin ialah malas."],
+["b15","antonim","Apakah antonim bagi ‘terang’?",["gelap","cerah","panas","putih"],"Lawan terang ialah gelap."],
+["b16","antonim","Apakah antonim bagi ‘berat’?",["ringan","besar","keras","tebal"],"Lawan berat ialah ringan."],
+["b17","antonim","Apakah antonim bagi ‘masuk’?",["keluar","naik","datang","buka"],"Lawan masuk ialah keluar."],
+["b18","antonim","Apakah antonim bagi ‘murah’?",["mahal","mudah","banyak","sedikit"],"Lawan murah ialah mahal."],
+["b19","penjodoh","_____ kucing sedang tidur di atas tikar.",["Seekor","Sebuah","Sebatang","Sebiji"],"Haiwan menggunakan penjodoh bilangan ‘ekor’."],
+["b20","penjodoh","Ibu membeli _____ roti di kedai.",["sebuku","seekor","sehelai","sebatang"],"Roti menggunakan penjodoh bilangan ‘buku’."],
+["b21","penjodoh","Abang memakai _____ baju baharu.",["sehelai","sebiji","sebuah","seekor"],"Baju, kain dan kertas menggunakan ‘helai’."],
+["b22","penjodoh","Ayah membeli _____ kereta.",["sebuah","sebatang","seekor","sehelai"],"Kereta, rumah dan buku menggunakan ‘buah’."],
+["b23","penjodoh","Adik memetik _____ bunga ros.",["sekuntum","sebuah","sebatang","seekor"],"Bunga menggunakan penjodoh bilangan ‘kuntum’."],
+["b24","penjodoh","Saya meminjam _____ pensel daripada Siti.",["sebatang","sebiji","sehelai","sekuntum"],"Benda panjang seperti pensel dan pokok menggunakan ‘batang’."],
+["b25","penjodoh","Nenek menghantar _____ surat kepada saya.",["sepucuk","sebuah","sebiji","sekuntum"],"Surat menggunakan penjodoh bilangan ‘pucuk’."],
+["b26","penjodoh","Kakak membeli _____ kasut sekolah.",["sepasang","sebuah","sebatang","seekor"],"Benda yang berpasangan seperti kasut menggunakan ‘pasang’."],
+["b27","penjodoh","Ali makan _____ epal.",["sebiji","sehelai","sebatang","sepucuk"],"Buah-buahan kecil yang bulat menggunakan ‘biji’."],
+["b28","sendi","Ali pergi _____ sekolah dengan basikal.",["ke","di","dari","kepada"],"‘Ke’ menunjukkan arah ke sesuatu tempat."],
+["b29","sendi","Buku itu ada _____ atas meja.",["di","ke","kepada","daripada"],"‘Di’ menunjukkan tempat."],
+["b30","sendi","Saya memberi hadiah _____ adik.",["kepada","ke","di","dari"],"‘Kepada’ digunakan untuk orang."],
+["b31","sendi","Surat ini _____ nenek di kampung.",["daripada","dari","ke","di"],"‘Daripada’ digunakan untuk orang. ‘Dari’ untuk tempat dan masa."],
+["b32","sendi","Mereka baru pulang _____ Ipoh.",["dari","daripada","kepada","pada"],"‘Dari’ digunakan untuk tempat."],
+["b33","gantinama","Saya dan adik bermain bola. _____ bermain di padang.",["Kami","Dia","Mereka","Beliau"],"‘Kami’ = saya dan orang lain (tidak termasuk pendengar)."],
+["b34","gantinama","Pak Ali seorang doktor. _____ bekerja di hospital.",["Beliau","Saya","Kami","Kamu"],"‘Beliau’ digunakan untuk orang yang dihormati."],
+["b35","gantinama","Ahmad dan Mei Ling murid Tahun 3. _____ belajar di kelas yang sama.",["Mereka","Saya","Kami","Beliau"],"‘Mereka’ = orang ketiga, lebih daripada seorang."],
+["b36","imbuhan","Ibu sedang _____ nasi di dapur.",["memasak","dimasak","pemasak","termasak"],"Imbuhan ‘me-’ untuk orang yang membuat sesuatu."],
+["b37","imbuhan","Adik sedang _____ surat kepada nenek.",["menulis","ditulis","penulis","tertulis"],"Imbuhan ‘meN-’: tulis → menulis."],
+["b38","imbuhan","Bola itu _____ oleh Ali.",["ditendang","menendang","penendang","tendangan"],"Ada perkataan ‘oleh’, jadi gunakan imbuhan ‘di-’."],
+["b39","imbuhan","Ayah seorang _____ bas.",["pemandu","memandu","dipandu","terpandu"],"Imbuhan ‘peN-’ untuk orang yang melakukan kerja."],
+["b40","simpulan","‘Ringan tulang’ bermaksud …",["rajin bekerja","malas","kurus","lemah"],"Ringan tulang = rajin bekerja."],
+["b41","simpulan","‘Panjang tangan’ bermaksud …",["suka mencuri","tinggi","rajin menolong","suka memberi"],"Panjang tangan = suka mencuri."],
+["b42","simpulan","‘Murah hati’ bermaksud …",["suka memberi","harga murah","cepat marah","sombong"],"Murah hati = suka memberi atau menolong."],
+["b43","simpulan","‘Besar kepala’ bermaksud …",["degil dan sombong","sangat pandai","sakit kepala","rajin belajar"],"Besar kepala = degil, tidak mendengar kata."],
+["b44","simpulan","‘Buah hati’ bermaksud …",["orang yang disayangi","buah-buahan","jantung","kawan baharu"],"Buah hati = orang yang sangat disayangi."],
+["b45","tandabaca","Ayat manakah betul tanda bacanya?",["Siapakah nama kamu?","Siapakah nama kamu.","siapakah nama kamu?","Siapakah nama kamu,"],"Ayat tanya bermula dengan huruf besar dan berakhir dengan tanda soal (?)."],
+["b46","tandabaca","Ayat manakah betul penggunaan huruf besarnya?",["Saya tinggal di Kuantan.","saya tinggal di Kuantan.","Saya tinggal di kuantan.","saya tinggal di kuantan."],"Awal ayat dan nama tempat menggunakan huruf besar."],
+["b47","kefahaman","Pada hari Sabtu, Aisyah dan ibu pergi ke pasar. Mereka membeli ikan, sayur dan buah tembikai. Aisyah membantu ibu membawa bakul.\n\nApakah buah yang dibeli?",["tembikai","durian","pisang","epal"],"Petikan menyebut ‘buah tembikai’."],
+["b48","kefahaman","Pada hari Sabtu, Aisyah dan ibu pergi ke pasar. Mereka membeli ikan, sayur dan buah tembikai. Aisyah membantu ibu membawa bakul.\n\nBilakah mereka pergi ke pasar?",["Hari Sabtu","Hari Ahad","Hari Isnin","Hari Jumaat"],"Petikan bermula dengan ‘Pada hari Sabtu’."],
+["b49","kefahaman","Pada hari Sabtu, Aisyah dan ibu pergi ke pasar. Mereka membeli ikan, sayur dan buah tembikai. Aisyah membantu ibu membawa bakul.\n\nSiapakah yang membawa bakul?",["Aisyah","Ibu","Ayah","Penjual"],"‘Aisyah membantu ibu membawa bakul.’"],
+["b50","katatanya","_____ kamu pergi ke sekolah? — Saya pergi dengan bas.",["Bagaimanakah","Siapakah","Bilakah","Di manakah"],"‘Bagaimanakah’ bertanya tentang cara."],
+["b51","katatanya","_____ kamu lahir? — Saya lahir pada tahun 2018.",["Bilakah","Siapakah","Mengapakah","Apakah"],"‘Bilakah’ bertanya tentang masa."]
+],
+bi: [
+["e01","plural","One cat, two _____.",["cats","cat","cates","caties"],"Add -s: cat → cats."],
+["e02","plural","One box, three _____.",["boxes","boxs","boxies","box"],"Words ending in -x add -es: box → boxes."],
+["e03","plural","One child, many _____.",["children","childs","childrens","childes"],"Child → children (special plural)."],
+["e04","plural","One mouse, two _____.",["mice","mouses","mices","mouse"],"Mouse → mice (special plural)."],
+["e05","plural","One baby, two _____.",["babies","babys","babyes","baby"],"Consonant + y → change y to -ies: baby → babies."],
+["e06","plural","One foot, two _____.",["feet","foots","feets","footes"],"Foot → feet (special plural)."],
+["e07","be","The birds _____ in the tree.",["are","is","am","be"],"Many birds → are."],
+["e08","be","I _____ hungry.",["am","is","are","be"],"I → am."],
+["e09","be","My sister _____ a teacher.",["is","are","am","have"],"One person (he / she) → is."],
+["e10","be","They _____ playing football.",["are","is","am","has"],"They → are."],
+["e11","have","She _____ a red bag.",["has","have","having","haves"],"He / she / it → has."],
+["e12","have","We _____ two cats.",["have","has","is","haves"],"I / we / you / they → have."],
+["e13","present","He _____ to school every day.",["walks","walk","walking","walked"],"He / she + every day → add -s: walks."],
+["e14","present","My mother _____ breakfast every morning.",["cooks","cook","cooking","cookes"],"My mother (she) → cooks."],
+["e15","past","Yesterday, I _____ to the zoo.",["went","go","goes","going"],"Yesterday → past tense. Go → went."],
+["e16","past","Last night, we _____ fried rice.",["ate","eat","eats","eating"],"Last night → past tense. Eat → ate."],
+["e17","past","She _____ a letter yesterday.",["wrote","write","writes","writing"],"Yesterday → past tense. Write → wrote."],
+["e18","prep","The ball is _____ the box. (di dalam)",["in","on","under","behind"],"Di dalam = in."],
+["e19","prep","The shoes are _____ the bed. (di bawah)",["under","on","in","above"],"Di bawah = under."],
+["e20","prep","Ali sits _____ Ahmad and Mei Ling. (di antara)",["between","under","in","on"],"Di antara = between."],
+["e21","prep","The cup is _____ the table. (di atas)",["on","in","under","between"],"Di atas = on."],
+["e22","article","I saw _____ elephant.",["an","a","these","many"],"Elephant starts with a vowel sound (e) → an."],
+["e23","article","She eats _____ banana.",["a","an","these","many"],"Banana starts with a consonant (b) → a."],
+["e24","article","He has _____ umbrella.",["an","a","two","those"],"Umbrella starts with a vowel sound (u) → an."],
+["e25","opposite","The opposite of ‘hot’ is _____.",["cold","warm","big","wet"],"Hot ↔ cold."],
+["e26","opposite","The opposite of ‘happy’ is _____.",["sad","glad","funny","good"],"Happy ↔ sad."],
+["e27","opposite","The opposite of ‘big’ is _____.",["small","tall","long","fat"],"Big ↔ small."],
+["e28","opposite","The opposite of ‘open’ is _____.",["close","run","eat","sing"],"Open ↔ close."],
+["e29","vocab","Which one is a fruit?",["mango","carrot","chicken","bread"],"A mango is a fruit."],
+["e30","vocab","Which one is a part of the body?",["elbow","pencil","kitchen","river"],"Your elbow is in the middle of your arm."],
+["e31","vocab","Your mother’s mother is your _____.",["grandmother","aunt","sister","cousin"],"Mother’s mother = grandmother (nenek)."],
+["e32","vocab","Which animal can fly?",["eagle","cow","goat","cat"],"An eagle is a bird. It can fly."],
+["e33","vocab","We use our _____ to smell.",["nose","ears","eyes","hands"],"We smell with our nose."],
+["e34","vocab","A doctor works in a _____.",["hospital","school","farm","bakery"],"Doctors work in hospitals."],
+["e35","vocab","Which day comes after Monday?",["Tuesday","Sunday","Wednesday","Friday"],"Monday → Tuesday → Wednesday."],
+["e36","vocab","Which month comes after March?",["April","May","February","June"],"March → April → May."],
+["e37","spelling","Choose the correct spelling.",["beautiful","beautifull","butiful","beatiful"],"b-e-a-u-t-i-f-u-l."],
+["e38","spelling","Choose the correct spelling.",["because","becos","becuase","beacause"],"b-e-c-a-u-s-e."],
+["e39","spelling","Choose the correct spelling.",["friend","freind","frend","friand"],"f-r-i-e-n-d. ‘i’ before ‘e’."],
+["e40","spelling","Choose the correct spelling.",["Wednesday","Wensday","Wednsday","Wedensday"],"W-e-d-n-e-s-d-a-y. The ‘d’ is silent."],
+["e41","wh","_____ is your name? — My name is Daniel.",["What","Where","When","Who"],"Ask about a thing or a name → What."],
+["e42","wh","_____ do you live? — I live in Shah Alam.",["Where","What","Who","How"],"Ask about a place → Where."],
+["e43","wh","_____ is that boy? — He is my brother.",["Who","What","Where","When"],"Ask about a person → Who."],
+["e44","wh","_____ old are you? — I am eight.",["How","What","Who","Where"],"Ask about age → How old."],
+["e45","reading","Sam has a pet rabbit. Its name is Coco. Coco is white and likes to eat carrots. Sam feeds Coco every morning.\n\nWhat is the rabbit’s name?",["Coco","Sam","Bobo","Kiki"],"‘Its name is Coco.’"],
+["e46","reading","Sam has a pet rabbit. Its name is Coco. Coco is white and likes to eat carrots. Sam feeds Coco every morning.\n\nWhat colour is Coco?",["white","brown","black","grey"],"‘Coco is white.’"],
+["e47","reading","Sam has a pet rabbit. Its name is Coco. Coco is white and likes to eat carrots. Sam feeds Coco every morning.\n\nWhen does Sam feed Coco?",["every morning","every night","on Sundays","at noon"],"‘Sam feeds Coco every morning.’"]
+],
+pi: [
+["i01","akidah","Rukun Islam ada berapa perkara?",["5","6","4","13"],"Rukun Islam ada 5 perkara."],
+["i02","akidah","Rukun Iman ada berapa perkara?",["6","5","4","13"],"Rukun Iman ada 6 perkara."],
+["i03","akidah","Rukun Islam yang pertama ialah …",["Mengucap dua kalimah syahadah","Mendirikan solat","Berpuasa","Mengeluarkan zakat"],"Rukun Islam pertama: mengucap dua kalimah syahadah."],
+["i04","akidah","Rukun Islam yang kedua ialah …",["Mendirikan solat","Menunaikan haji","Mengeluarkan zakat","Mengucap dua kalimah syahadah"],"Rukun Islam kedua: mendirikan solat."],
+["i05","akidah","Rukun Islam yang kelima ialah …",["Menunaikan haji bagi yang mampu","Mendirikan solat","Mengucap dua kalimah syahadah","Membaca Al-Quran"],"Rukun Islam kelima: menunaikan haji bagi yang mampu."],
+["i06","akidah","Rukun Iman yang pertama ialah beriman kepada …",["Allah","Malaikat","Rasul","Kitab"],"Rukun Iman pertama: beriman kepada Allah."],
+["i07","akidah","Malaikat yang menyampaikan wahyu kepada para nabi ialah …",["Jibril","Mikail","Israfil","Malik"],"Malaikat Jibril menyampaikan wahyu."],
+["i08","akidah","Malaikat yang menurunkan hujan dan mengagihkan rezeki ialah …",["Mikail","Jibril","Ridwan","Raqib"],"Malaikat Mikail menurunkan hujan dan mengagihkan rezeki."],
+["i09","akidah","Malaikat penjaga syurga ialah …",["Ridwan","Malik","Izrail","Atid"],"Malaikat Ridwan menjaga syurga."],
+["i10","akidah","Malaikat penjaga neraka ialah …",["Malik","Ridwan","Mikail","Jibril"],"Malaikat Malik menjaga neraka."],
+["i11","akidah","Malaikat yang mencatat amalan baik ialah …",["Raqib","Atid","Munkar","Nakir"],"Raqib mencatat amalan baik. Atid mencatat amalan buruk."],
+["i12","akidah","Malaikat yang akan meniup sangkakala ialah …",["Israfil","Izrail","Mikail","Ridwan"],"Malaikat Israfil meniup sangkakala."],
+["i13","akidah","Kitab Al-Quran diturunkan kepada …",["Nabi Muhammad s.a.w.","Nabi Musa a.s.","Nabi Isa a.s.","Nabi Daud a.s."],"Al-Quran diturunkan kepada Nabi Muhammad s.a.w."],
+["i14","akidah","Kitab Taurat diturunkan kepada …",["Nabi Musa a.s.","Nabi Isa a.s.","Nabi Daud a.s.","Nabi Muhammad s.a.w."],"Taurat – Nabi Musa a.s."],
+["i15","akidah","Kitab Zabur diturunkan kepada …",["Nabi Daud a.s.","Nabi Musa a.s.","Nabi Isa a.s.","Nabi Ibrahim a.s."],"Zabur – Nabi Daud a.s."],
+["i16","akidah","Kitab Injil diturunkan kepada …",["Nabi Isa a.s.","Nabi Musa a.s.","Nabi Daud a.s.","Nabi Nuh a.s."],"Injil – Nabi Isa a.s."],
+["i17","akidah","Ar-Rahman bermaksud Allah Yang Maha …",["Pemurah","Melihat","Mendengar","Kuat"],"Ar-Rahman = Yang Maha Pemurah."],
+["i18","akidah","Ar-Rahim bermaksud Allah Yang Maha …",["Penyayang","Kaya","Kuat","Tinggi"],"Ar-Rahim = Yang Maha Penyayang."],
+["i19","akidah","As-Sami‘ bermaksud Allah Yang Maha …",["Mendengar","Melihat","Mengetahui","Pemurah"],"As-Sami‘ = Yang Maha Mendengar."],
+["i20","akidah","Al-Basir bermaksud Allah Yang Maha …",["Melihat","Mendengar","Pengampun","Pencipta"],"Al-Basir = Yang Maha Melihat."],
+["i21","ibadah","Solat Subuh ada berapa rakaat?",["2","3","4","1"],"Subuh 2 rakaat."],
+["i22","ibadah","Solat Maghrib ada berapa rakaat?",["3","2","4","5"],"Maghrib 3 rakaat."],
+["i23","ibadah","Solat Zohor ada berapa rakaat?",["4","2","3","5"],"Zohor 4 rakaat."],
+["i24","ibadah","Solat Isyak ada berapa rakaat?",["4","3","2","5"],"Isyak 4 rakaat."],
+["i25","ibadah","Solat fardu sehari semalam ada berapa waktu?",["5","3","4","6"],"Subuh, Zohor, Asar, Maghrib dan Isyak."],
+["i26","ibadah","Ketika solat, kita menghadap ke arah …",["kiblat (Kaabah di Makkah)","matahari terbit","masjid terdekat","utara"],"Kiblat ialah arah Kaabah di Makkah."],
+["i27","ibadah","Fardu wuduk yang pertama ialah …",["niat","membasuh kaki","menyapu kepala","membasuh tangan"],"Fardu wuduk bermula dengan niat."],
+["i28","ibadah","Fardu wuduk ada berapa perkara (mazhab Syafie)?",["6","4","5","13"],"Niat, basuh muka, basuh tangan hingga siku, sapu kepala, basuh kaki hingga buku lali, tertib."],
+["i29","ibadah","Ketika berwuduk, tangan dibasuh hingga ke …",["siku","pergelangan tangan","bahu","hujung jari sahaja"],"Tangan dibasuh hingga siku."],
+["i30","ibadah","Ketika berwuduk, kaki dibasuh hingga ke …",["buku lali","lutut","jari kaki sahaja","betis"],"Kaki dibasuh hingga buku lali."],
+["i31","ibadah","Air manakah boleh digunakan untuk berwuduk?",["Air hujan","Air teh","Air kopi","Air sirap"],"Air mutlak seperti air hujan dan air paip boleh digunakan."],
+["i32","ibadah","Perkara manakah membatalkan wuduk?",["Keluar angin (kentut)","Minum air","Bercakap","Tersenyum"],"Keluar sesuatu dari qubul atau dubur membatalkan wuduk."],
+["i33","ibadah","Umat Islam berpuasa pada bulan …",["Ramadan","Syawal","Muharam","Rejab"],"Puasa wajib pada bulan Ramadan."],
+["i34","ibadah","Hari Raya Aidilfitri disambut pada 1 haribulan …",["Syawal","Ramadan","Muharam","Zulhijjah"],"Aidilfitri jatuh pada 1 Syawal."],
+["i35","ibadah","Bulan pertama dalam kalendar Islam ialah …",["Muharam","Ramadan","Syawal","Rejab"],"Muharam ialah bulan pertama tahun Hijrah."],
+["i36","sirah","Nabi Muhammad s.a.w. dilahirkan di …",["Makkah","Madinah","Taif","Mesir"],"Baginda lahir di Makkah."],
+["i37","sirah","Bapa Nabi Muhammad s.a.w. bernama …",["Abdullah","Abu Talib","Abdul Muttalib","Abu Bakar"],"Bapa baginda ialah Abdullah."],
+["i38","sirah","Ibu Nabi Muhammad s.a.w. bernama …",["Aminah","Halimatus Saadiah","Khadijah","Fatimah"],"Ibu baginda ialah Aminah."],
+["i39","sirah","Ibu susuan Nabi Muhammad s.a.w. ialah …",["Halimatus Saadiah","Aminah","Aisyah","Khadijah"],"Halimatus Saadiah menyusukan baginda."],
+["i40","sirah","Nabi Muhammad s.a.w. lahir pada tahun …",["Tahun Gajah","Tahun Kuda","Tahun Unta","Tahun Hijrah"],"Baginda lahir pada Tahun Gajah."],
+["i41","sirah","Datuk Nabi Muhammad s.a.w. bernama …",["Abdul Muttalib","Abu Talib","Abdullah","Hamzah"],"Datuk baginda ialah Abdul Muttalib."],
+["i42","sirah","Selepas datuknya wafat, Nabi Muhammad s.a.w. dipelihara oleh bapa saudaranya …",["Abu Talib","Abu Lahab","Abdullah","Abu Bakar"],"Baginda dipelihara oleh Abu Talib."],
+["i43","quran","Surah pertama dalam Al-Quran ialah …",["Al-Fatihah","An-Nas","Al-Ikhlas","Al-Baqarah"],"Al-Fatihah ialah surah pertama."],
+["i44","quran","Surah terakhir dalam Al-Quran ialah …",["An-Nas","Al-Falaq","Al-Fatihah","Al-Ikhlas"],"An-Nas ialah surah ke-114, yang terakhir."],
+["i45","quran","Surah Al-Fatihah ada berapa ayat?",["7","5","4","6"],"Al-Fatihah ada 7 ayat."],
+["i46","quran","Surah Al-Ikhlas ada berapa ayat?",["4","3","5","7"],"Al-Ikhlas ada 4 ayat."],
+["i47","quran","Surah Al-Kauthar ada berapa ayat?",["3","4","5","6"],"Al-Kauthar ada 3 ayat."],
+["i48","quran","Surah An-Nas ada berapa ayat?",["6","5","4","7"],"An-Nas ada 6 ayat."],
+["i49","quran","Al-Quran ada berapa juzuk?",["30","114","20","40"],"Al-Quran ada 30 juzuk dan 114 surah."],
+["i50","quran","Al-Quran ada berapa surah?",["114","30","100","124"],"Al-Quran ada 114 surah."],
+["i51","adab","Ketika masuk ke tandas, kita dahulukan kaki …",["kiri","kanan","kedua-dua kaki","mana-mana"],"Masuk tandas kaki kiri, keluar kaki kanan."],
+["i52","adab","Ketika masuk ke masjid, kita dahulukan kaki …",["kanan","kiri","kedua-dua kaki","mana-mana"],"Masuk masjid kaki kanan, keluar kaki kiri."],
+["i53","adab","Sebelum makan, kita membaca …",["Bismillah","Alhamdulillah","Subhanallah","Astaghfirullah"],"Mulakan dengan Bismillah."],
+["i54","adab","Selepas makan, kita mengucapkan …",["Alhamdulillah","Bismillah","Astaghfirullah","Insya-Allah"],"Bersyukur dengan Alhamdulillah."],
+["i55","adab","Kita makan dan minum menggunakan tangan …",["kanan","kiri","kedua-dua tangan","mana-mana"],"Makan dan minum dengan tangan kanan."],
+["i56","jawi","Huruf Jawi ini ialah … <span class=\"jawi\">ب</span>",["ba","ta","nun","ya"],"ب = ba (satu titik di bawah)."],
+["i57","jawi","Huruf Jawi ini ialah … <span class=\"jawi\">ت</span>",["ta","ba","tha","nun"],"ت = ta (dua titik di atas)."],
+["i58","jawi","Huruf Jawi ini ialah … <span class=\"jawi\">چ</span>",["ca","jim","ha","kha"],"چ = ca (tiga titik di bawah)."],
+["i59","jawi","Huruf Jawi ini ialah … <span class=\"jawi\">ڤ</span>",["pa","fa","qaf","wau"],"ڤ = pa (tiga titik di atas)."],
+["i60","jawi","Huruf Jawi ini ialah … <span class=\"jawi\">ج</span>",["jim","ca","ha","kha"],"ج = jim (satu titik di tengah)."],
+["i61","jawi","Huruf Jawi pertama ialah …",["alif","ba","ta","ya"],"Huruf Jawi bermula dengan alif (ا)."]
+],
+sn: [
+["s01","hidup",["Manakah ciri benda hidup?","Which is a characteristic of living things?"],[["Bernafas","Breathe"],["Berkarat","Rust"],["Mencair","Melt"],["Pecah","Break"]],["Benda hidup bernafas, membesar, bergerak, perlu makanan dan air, dan membiak.","Living things breathe, grow, move, need food and water, and reproduce."]],
+["s02","hidup",["Manakah benda hidup?","Which is a living thing?"],[["Pokok mangga","Mango tree"],["Kereta","Car"],["Batu","Stone"],["Kerusi","Chair"]],["Pokok membesar dan membiak, jadi ia benda hidup.","A tree grows and reproduces, so it is living."]],
+["s03","hidup",["Manakah benda bukan hidup?","Which is a non-living thing?"],[["Pensel","Pencil"],["Kucing","Cat"],["Rumput","Grass"],["Rama-rama","Butterfly"]],["Pensel tidak bernafas dan tidak membesar.","A pencil does not breathe or grow."]],
+["s04","haiwan",["Haiwan manakah melahirkan anak?","Which animal gives birth to its young?"],[["Kucing","Cat"],["Ayam","Chicken"],["Penyu","Turtle"],["Katak","Frog"]],["Kucing ialah mamalia. Mamalia melahirkan anak.","A cat is a mammal. Mammals give birth."]],
+["s05","haiwan",["Haiwan manakah bertelur?","Which animal lays eggs?"],[["Buaya","Crocodile"],["Kambing","Goat"],["Kelawar","Bat"],["Lembu","Cow"]],["Buaya ialah reptilia yang bertelur.","A crocodile is a reptile that lays eggs."]],
+["s06","haiwan",["Ikan bernafas menggunakan …","Fish breathe using …"],[["insang","gills"],["paru-paru","lungs"],["kulit","skin"],["hidung","nose"]],["Ikan bernafas dengan insang.","Fish breathe with gills."]],
+["s07","haiwan",["Kelawar ialah sejenis …","A bat is a …"],[["mamalia","mammal"],["burung","bird"],["serangga","insect"],["reptilia","reptile"]],["Kelawar boleh terbang tetapi ia melahirkan anak dan menyusukannya. Ia mamalia.","Bats fly, but they give birth and feed milk. They are mammals."]],
+["s08","haiwan",["Ikan paus ialah sejenis …","A whale is a …"],[["mamalia","mammal"],["ikan","fish"],["reptilia","reptile"],["amfibia","amphibian"]],["Ikan paus bernafas dengan paru-paru dan menyusukan anak. Ia mamalia.","Whales breathe with lungs and feed milk. They are mammals."]],
+["s09","haiwan",["Serangga mempunyai berapa kaki?","How many legs does an insect have?"],[["6","6"],["8","8"],["4","4"],["2","2"]],["Serangga ada 6 kaki.","Insects have 6 legs."]],
+["s10","haiwan",["Labah-labah mempunyai berapa kaki?","How many legs does a spider have?"],[["8","8"],["6","6"],["4","4"],["10","10"]],["Labah-labah ada 8 kaki, jadi ia bukan serangga.","Spiders have 8 legs, so they are not insects."]],
+["s11","tumbuhan",["Tumbuhan memerlukan _____ untuk membuat makanan.","Plants need _____ to make food."],[["cahaya matahari","sunlight"],["susu","milk"],["kegelapan","darkness"],["garam","salt"]],["Tumbuhan membuat makanan menggunakan cahaya matahari, air dan udara.","Plants use sunlight, water and air to make food."]],
+["s12","tumbuhan",["Bahagian tumbuhan yang menyerap air dari tanah ialah …","Which part of a plant takes in water from the soil?"],[["akar","root"],["daun","leaf"],["bunga","flower"],["buah","fruit"]],["Akar menyerap air dari tanah.","Roots take in water from the soil."]],
+["s13","tumbuhan",["Biji benih memerlukan _____ untuk bercambah.","A seed needs _____ to germinate."],[["air","water"],["minyak","oil"],["garam","salt"],["cuka","vinegar"]],["Biji benih memerlukan air, udara dan suhu yang sesuai.","Seeds need water, air and a suitable temperature."]],
+["s14","tumbuhan",["Bahagian tumbuhan yang biasanya membuat makanan ialah …","Which part of a plant usually makes food?"],[["daun","leaf"],["akar","root"],["batang","stem"],["biji","seed"]],["Daun yang hijau membuat makanan untuk tumbuhan.","Green leaves make food for the plant."]],
+["s15","manusia",["Organ deria untuk mendengar ialah …","The sense organ for hearing is the …"],[["telinga","ear"],["mata","eye"],["hidung","nose"],["lidah","tongue"]],["Kita mendengar dengan telinga.","We hear with our ears."]],
+["s16","manusia",["Kita merasa masin dan manis menggunakan …","We taste salty and sweet with our …"],[["lidah","tongue"],["kulit","skin"],["hidung","nose"],["telinga","ears"]],["Lidah ialah organ deria rasa.","The tongue is the organ for taste."]],
+["s17","manusia",["Gigi untuk mengunyah dan mengisar makanan ialah gigi …","Which teeth chew and grind food?"],[["geraham","molars"],["kacip","incisors"],["taring","canines"],["palsu","false teeth"]],["Gigi geraham mengunyah dan mengisar.","Molars chew and grind food."]],
+["s18","manusia",["Gigi untuk memotong makanan ialah gigi …","Which teeth cut food?"],[["kacip","incisors"],["geraham","molars"],["taring","canines"],["palsu","false teeth"]],["Gigi kacip di hadapan memotong makanan.","The incisors at the front cut food."]],
+["s19","manusia",["Tulang yang melindungi otak ialah …","Which bone protects the brain?"],[["tengkorak","skull"],["tulang rusuk","ribs"],["tulang kaki","leg bone"],["tulang jari","finger bone"]],["Tengkorak melindungi otak.","The skull protects the brain."]],
+["s20","manusia",["Tulang rusuk melindungi …","The ribs protect the …"],[["jantung dan paru-paru","heart and lungs"],["otak","brain"],["mata","eyes"],["tangan","hands"]],["Tulang rusuk melindungi jantung dan paru-paru.","The ribs protect the heart and lungs."]],
+["s21","bahan",["Bahan manakah menyerap air?","Which material absorbs water?"],[["Span","Sponge"],["Plastik","Plastic"],["Kaca","Glass"],["Besi","Iron"]],["Span menyerap air.","A sponge absorbs water."]],
+["s22","bahan",["Bahan manakah kalis air?","Which material is waterproof?"],[["Plastik","Plastic"],["Kertas tisu","Tissue paper"],["Kain kapas","Cotton cloth"],["Span","Sponge"]],["Plastik tidak membenarkan air meresap.","Plastic does not let water through."]],
+["s23","bahan",["Objek manakah terapung di atas air?","Which object floats on water?"],[["Gabus","Cork"],["Batu","Stone"],["Paku besi","Iron nail"],["Syiling","Coin"]],["Gabus ringan dan terapung.","Cork is light and floats."]],
+["s24","magnet",["Magnet menarik objek yang diperbuat daripada …","A magnet attracts objects made of …"],[["besi","iron"],["plastik","plastic"],["kayu","wood"],["kertas","paper"]],["Magnet menarik besi dan keluli.","Magnets attract iron and steel."]],
+["s25","magnet",["Dua kutub magnet yang sama akan …","Two like poles of a magnet will …"],[["menolak","repel"],["menarik","attract"],["mencair","melt"],["hilang","disappear"]],["Kutub sama menolak, kutub berlainan menarik.","Like poles repel, unlike poles attract."]],
+["s26","magnet",["Magnet mempunyai berapa kutub?","How many poles does a magnet have?"],[["2","2"],["1","1"],["3","3"],["4","4"]],["Kutub utara dan kutub selatan.","A north pole and a south pole."]],
+["s27","cahaya",["Bayang-bayang terbentuk apabila cahaya …","A shadow forms when light is …"],[["dihalang oleh objek legap","blocked by an opaque object"],["melalui kaca jernih","going through clear glass"],["sangat terang","very bright"],["berwarna merah","red"]],["Objek legap menghalang cahaya dan membentuk bayang-bayang.","Opaque objects block light and make shadows."]],
+["s28","cahaya",["Cahaya bergerak dalam garis …","Light travels in a … line"],[["lurus","straight"],["bengkok","curved"],["bulat","round"],["zig-zag","zig-zag"]],["Cahaya bergerak lurus.","Light travels in straight lines."]],
+["s29","cahaya",["Manakah sumber cahaya?","Which is a source of light?"],[["Matahari","The Sun"],["Bulan","The Moon"],["Cermin","A mirror"],["Buku","A book"]],["Matahari mengeluarkan cahaya sendiri. Bulan hanya memantulkan cahaya Matahari.","The Sun makes its own light. The Moon only reflects sunlight."]],
+["s30","bumi",["Siang dan malam berlaku kerana Bumi …","Day and night happen because the Earth …"],[["berputar pada paksinya","spins on its axis"],["mengelilingi Bulan","goes around the Moon"],["berhenti bergerak","stops moving"],["menjadi panas","gets hot"]],["Bumi berputar. Bahagian yang menghadap Matahari mengalami siang.","The Earth spins. The side facing the Sun has day."]],
+["s31","bumi",["Matahari ialah sebuah …","The Sun is a …"],[["bintang","star"],["planet","planet"],["bulan","moon"],["komet","comet"]],["Matahari ialah bintang yang paling dekat dengan Bumi.","The Sun is the star closest to Earth."]],
+["s32","bumi",["Planet tempat kita tinggal ialah …","The planet we live on is …"],[["Bumi","Earth"],["Marikh","Mars"],["Musytari","Jupiter"],["Zuhal","Saturn"]],["Kita tinggal di planet Bumi.","We live on planet Earth."]],
+["s33","jirim",["Ais ialah air dalam keadaan …","Ice is water in which state?"],[["pepejal","solid"],["cecair","liquid"],["gas","gas"],["wap","vapour"]],["Ais ialah pepejal.","Ice is a solid."]],
+["s34","jirim",["Air mendidih pada suhu …","Water boils at …"],[["100 °C","100 °C"],["0 °C","0 °C"],["50 °C","50 °C"],["10 °C","10 °C"]],["Air mendidih pada 100 °C dan membeku pada 0 °C.","Water boils at 100 °C and freezes at 0 °C."]],
+["s35","jirim",["Apabila air dipanaskan, ia bertukar menjadi …","When water is heated, it turns into …"],[["wap air","water vapour"],["ais","ice"],["pasir","sand"],["garam","salt"]],["Air yang dipanaskan menjadi wap air (gas).","Heated water becomes water vapour (a gas)."]],
+["s36","alat",["Alat untuk mengukur suhu ialah …","We measure temperature with a …"],[["termometer","thermometer"],["pembaris","ruler"],["jam randik","stopwatch"],["neraca","balance"]],["Termometer mengukur suhu.","A thermometer measures temperature."]],
+["s37","alat",["Alat untuk mengukur panjang ialah …","We measure length with a …"],[["pembaris","ruler"],["termometer","thermometer"],["silinder penyukat","measuring cylinder"],["neraca","balance"]],["Pembaris mengukur panjang.","A ruler measures length."]],
+["s38","alat",["Di bilik sains, kita TIDAK boleh …","In the science room, we must NOT …"],[["makan dan minum","eat and drink"],["mendengar arahan guru","listen to the teacher"],["memakai kasut","wear shoes"],["membasuh tangan","wash our hands"]],["Makan dan minum di bilik sains boleh membahayakan.","Eating and drinking in the science room can be dangerous."]]
+]
+};
+
+/* ===================== LABELS ===================== */
+const SUBJ = {
+  mat:{bm:"Matematik",en:"Mathematics",short:"Mat",c:"var(--c-mat)",speak:null},
+  bm:{bm:"Bahasa Melayu",en:"Bahasa Melayu",short:"BM",c:"var(--c-bm)",speak:"ms"},
+  bi:{bm:"English",en:"English",short:"BI",c:"var(--c-bi)",speak:"en"},
+  pi:{bm:"Pendidikan Islam",en:"Pendidikan Islam",short:"PI",c:"var(--c-pi)",speak:"ms"},
+  sn:{bm:"Sains",en:"Science",short:"Sn",c:"var(--c-sn)",speak:null}
+};
+const KEYS = ["mat","bm","bi","pi","sn"];
+const PLAN = {10:[4,2,2,1,1],15:[5,3,3,2,2],20:[6,4,4,3,3]};
+const TL = {darab:"Sifir & darab",bahagi:"Bahagi",tambah:"Tambah",tolak:"Tolak",nilai:"Nilai tempat",nombor:"Banding nombor",bundar:"Bundarkan",wang:"Wang",masa:"Masa",jam:"Baca jam",pecahan:"Pecahan",ukuran:"Ukuran",cerita:"Soalan cerita",bentuk:"Bentuk",
+ejaan:"Ejaan",sinonim:"Sinonim",antonim:"Antonim",penjodoh:"Penjodoh bilangan",sendi:"Kata sendi",gantinama:"Kata ganti nama",imbuhan:"Imbuhan",simpulan:"Simpulan bahasa",tandabaca:"Tanda baca",kefahaman:"Kefahaman",katatanya:"Kata tanya",
+plural:"Plurals",be:"is / am / are",have:"has / have",present:"Present tense",past:"Past tense",prep:"Prepositions",article:"a / an",opposite:"Opposites",vocab:"Vocabulary",spelling:"Spelling",wh:"Question words",reading:"Reading",
+akidah:"Akidah",ibadah:"Ibadah",sirah:"Sirah",quran:"Al-Quran",adab:"Adab",jawi:"Jawi",
+hidup:"Benda hidup",haiwan:"Haiwan",tumbuhan:"Tumbuhan",manusia:"Manusia",bahan:"Bahan",magnet:"Magnet",cahaya:"Cahaya",bumi:"Bumi & angkasa",jirim:"Keadaan air",alat:"Alat sains"};
+const MATH_SKILLS = ["darab","bahagi","tambah","tolak","nilai","nombor","bundar","wang","masa","jam","pecahan","ukuran","cerita","bentuk"];
+
+/* ===================== STATE ===================== */
+const KEY = "bintang-pintar-v1";
+const DEF = {name:"Champion",team:"",weeks:{},number:7,kit:"merah",sound:true,lang:"bm",daily:15,goal:100,reward:"Aiskrim hujung minggu",stars:0,earned:0,streak:0,lastMission:null,items:{},topic:{},log:{}};
+let S = load();
+function load(){ try{ const r = localStorage.getItem(KEY); if(r) return Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(r)); }catch(e){} return JSON.parse(JSON.stringify(DEF)); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ===================== UTIL ===================== */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const fmtD = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = () => fmtD(new Date());
+function addDays(s,n){ const d = new Date(s+"T00:00:00"); d.setDate(d.getDate()+n); return fmtD(d); }
+const rnd = (a,b) => a+Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const T = (bm,en) => S.lang==="en" ? en : bm;
+const sname = k => S.lang==="en" ? SUBJ[k].en : SUBJ[k].bm;
+const pct = (c,a) => a ? Math.round(100*c/a) : 0;
+function bump(obj,k,ok){ const v = obj[k] || (obj[k]={a:0,c:0}); v.a++; if(ok) v.c++; }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,1800); }
+const RM = c => "RM" + (c/100).toFixed(2);
+const frac = (k,n) => `<span class="frac"><span>${k}</span><span>${n}</span></span>`;
+
+/* 4 options, correct first; distractors filtered for positive + unique */
+function opts4(correct, cands, fmt){
+  fmt = fmt || String;
+  const set=[correct];
+  for(const c of cands){ if(set.length>=4) break; if(c>0 && Number.isFinite(c) && !set.includes(c)) set.push(c); }
+  let g=0;
+  while(set.length<4 && g++<100){ const step = correct>=100 ? 10 : 1; const c = correct + rnd(-5,5)*step; if(c>0 && !set.includes(c)) set.push(c); }
+  return set.map(fmt);
+}
+function uniq(o){ const seen=new Set(); return o.filter(x=>{ if(seen.has(x)) return false; seen.add(x); return true; }); }
+
+/* ===================== MATHS GENERATORS ===================== */
+function sifir(a){ return Array.from({length:10},(_,i)=>a*(i+1)).join(", "); }
+function clockSVG(h,m){
+  const nums = Array.from({length:12},(_,i)=>{ const n=i+1, ang=(n*30-90)*Math.PI/180; return `<text x="${(38*Math.cos(ang)).toFixed(1)}" y="${(38*Math.sin(ang)+3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)" font-family="var(--f-body)">${n}</text>`; }).join("");
+  const ticks = Array.from({length:60},(_,i)=>{ const ang=i*6*Math.PI/180, r1=i%5?45:43; return `<line x1="${(r1*Math.sin(ang)).toFixed(2)}" y1="${(-r1*Math.cos(ang)).toFixed(2)}" x2="${(47*Math.sin(ang)).toFixed(2)}" y2="${(-47*Math.cos(ang)).toFixed(2)}" stroke="var(--muted)" stroke-width="${i%5?0.6:1.4}"/>`; }).join("");
+  const ha=(h%12)*30+m*0.5, ma=m*6;
+  return `<svg viewBox="-52 -52 104 104" width="220" height="220" role="img" aria-label="Jam"><circle r="50" fill="var(--surface)" stroke="var(--c-mat)" stroke-width="3"/>${ticks}${nums}
+  <line x1="0" y1="0" x2="0" y2="-22" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" transform="rotate(${ha})"/>
+  <line x1="0" y1="0" x2="0" y2="-34" stroke="var(--c-mat)" stroke-width="2.6" stroke-linecap="round" transform="rotate(${ma})"/>
+  <circle r="3" fill="var(--ink)"/></svg>`;
+}
+function fracSVG(k,n){
+  const w=300/n; let r="";
+  for(let i=0;i<n;i++) r += `<rect x="${(i*w+1).toFixed(1)}" y="1" width="${(w).toFixed(1)}" height="58" fill="${i<k?"var(--c-mat)":"var(--surface)"}" stroke="var(--ink)" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 302 60" width="302" height="60" role="img" aria-label="Rajah pecahan">${r}</svg>`;
+}
+const NAMES = ["Ali","Mei Ling","Muthu","Aisyah","Daniel","Siti","Arjun","Hana"];
+
+const GEN = {
+  darab(){
+    const a = pick([2,3,4,5,6,6,7,7,8,8,9,9,10]), b = rnd(1,10), c=a*b;
+    return {id:`m:x:${a}x${b}`, q:`${a} × ${b} = ?`, o:opts4(c,[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,c+2,c-2]),
+      x:T(`${a} × ${b} = ${c}. Sifir ${a}: ${sifir(a)}.`,`${a} × ${b} = ${c}. The ${a} times table: ${sifir(a)}.`)};
+  },
+  bahagi(){
+    const a=rnd(2,10), b=rnd(1,10), n=a*b;
+    return {id:`m:d:${n}/${a}`, q:`${n} ÷ ${a} = ?`, o:opts4(b,[b+1,b-1,b+2,a]),
+      x:T(`${n} ÷ ${a} = ${b}, kerana ${a} × ${b} = ${n}.`,`${n} ÷ ${a} = ${b}, because ${a} × ${b} = ${n}.`)};
+  },
+  tambah(){
+    const x=rnd(120,4800), y=rnd(120,4800), c=x+y;
+    return {id:`m:a:${x}+${y}`, q:`${x} + ${y} = ?`, o:opts4(c,[c+10,c-10,c+100,c-100,c+1]),
+      x:T(`Tambah ikut nilai tempat: sa, puluh, ratus, ribu. Jawapan: ${c}.`,`Add by place value: ones, tens, hundreds, thousands. Answer: ${c}.`)};
+  },
+  tolak(){
+    const x=rnd(1500,9999), y=rnd(100,x-200), c=x-y;
+    return {id:`m:s:${x}-${y}`, q:`${x} − ${y} = ?`, o:opts4(c,[c+10,c-10,c+100,c-100]),
+      x:T(`Semak: ${c} + ${y} = ${x}. Jawapan: ${c}.`,`Check: ${c} + ${y} = ${x}. Answer: ${c}.`)};
+  },
+  nilai(){
+    let n, ds; do{ n=rnd(1000,9999); ds=String(n).split(""); }while(new Set(ds).size<4 || ds.includes("0"));
+    const p=rnd(0,3), d=+ds[p], e=3-p, val=d*10**e;
+    const nm = T(["sa","puluh","ratus","ribu"][e], ["ones","tens","hundreds","thousands"][e]);
+    return {id:`m:pv:${n}:${p}`, q:T(`Apakah nilai digit ${d} dalam nombor ${n}?`,`What is the value of the digit ${d} in ${n}?`),
+      o:[val,...[0,1,2,3].filter(i=>i!==e).map(i=>d*10**i)].map(String),
+      x:T(`Digit ${d} berada di tempat ${nm}, jadi nilainya ${val}.`,`The ${d} is in the ${nm} place, so its value is ${val}.`)};
+  },
+  nombor(){
+    const th=rnd(1,9); const s=new Set(); while(s.size<4) s.add(th*1000+rnd(0,999));
+    const a=[...s]; const big=Math.random()<0.5; const ans = big?Math.max(...a):Math.min(...a);
+    return {id:`m:cmp:${a.join(",")}:${big?1:0}`, q:big?T("Nombor manakah paling besar?","Which number is the greatest?"):T("Nombor manakah paling kecil?","Which number is the smallest?"),
+      o:[ans,...a.filter(v=>v!==ans)].map(String),
+      x:T("Bandingkan digit ribu, kemudian ratus, puluh dan sa.","Compare the thousands, then hundreds, tens and ones.")};
+  },
+  bundar(){
+    let n; do{ n=rnd(1001,9998); }while(n%10===0);
+    const toH = Math.random()<0.4; const u = toH?100:10;
+    const ans=Math.round(n/u)*u, lo=Math.floor(n/u)*u, hi=Math.ceil(n/u)*u;
+    const look = toH ? Math.floor(n/10)%10 : n%10;
+    return {id:`m:r:${n}:${u}`, q:T(`Bundarkan ${n} kepada ${toH?"ratus":"puluh"} yang terdekat.`,`Round ${n} to the nearest ${toH?"hundred":"ten"}.`),
+      o:uniq([ans,lo,hi,toH?Math.round(n/10)*10:Math.round(n/100)*100, ans+u, ans-u, ans+2*u, ans-2*u].map(String)).slice(0,4),
+      x:T(`Lihat digit ${toH?"puluh":"sa"}: ${look}. ${look>=5?"5 atau lebih, bundar naik":"Kurang daripada 5, kekal"}. Jawapan: ${ans}.`,
+          `Look at the ${toH?"tens":"ones"} digit: ${look}. ${look>=5?"5 or more, round up":"Less than 5, round down"}. Answer: ${ans}.`)};
+  },
+  wang(){
+    const v=rnd(0,2);
+    if(v===0){ const a=rnd(10,500)*10, b=rnd(10,500)*10, c=a+b;
+      return {id:`m:w+:${a}:${b}`, q:`${RM(a)} + ${RM(b)} = ?`, o:opts4(c,[c+10,c-10,c+100,c-100,c+50],RM),
+        x:T(`Tambah sen dahulu, kemudian ringgit. Jawapan: ${RM(c)}.`,`Add the sen first, then the ringgit. Answer: ${RM(c)}.`)}; }
+    if(v===1){ const pay=pick([1000,2000,5000]); const price=rnd(10,pay/10-5)*10; const c=pay-price; const n=pick(NAMES);
+      return {id:`m:wc:${pay}:${price}`, q:T(`${n} membeli barang berharga ${RM(price)} dan membayar ${RM(pay)}. Berapakah bakinya?`,`${n} buys something for ${RM(price)} and pays ${RM(pay)}. How much change?`),
+        o:opts4(c,[c+10,c-10,c+100,c-100,price],RM), x:T(`${RM(pay)} − ${RM(price)} = ${RM(c)}.`,`${RM(pay)} − ${RM(price)} = ${RM(c)}.`)}; }
+    const r=rnd(1,9), s=rnd(1,9)*10, c=r*100+s;
+    return {id:`m:ws:${c}`, q:`${RM(c)} = ? sen`, o:opts4(c,[r*10+s/10, r*1000+s, r*1000+s*10, c+100],v=>v+" sen"),
+      x:T(`RM1 = 100 sen. ${RM(c)} = ${c} sen.`,`RM1 = 100 sen. ${RM(c)} = ${c} sen.`)};
+  },
+  masa(){
+    if(Math.random()<0.4){
+      const f = pick([["1 jam = ? minit","1 hour = ? minutes",60,[100,30,24]],["1 hari = ? jam","1 day = ? hours",24,[12,60,7]],["1 minggu = ? hari","1 week = ? days",7,[5,10,30]],["1 tahun = ? bulan","1 year = ? months",12,[10,52,365]],["1 minit = ? saat","1 minute = ? seconds",60,[100,10,30]]]);
+      return {id:`m:tf:${f[2]}:${f[0]}`, q:T(f[0],f[1]), o:[f[2],...f[3]].map(String), x:T(f[0].replace("?",f[2]),f[1].replace("?",f[2]))};
+    }
+    const h=rnd(1,3), m=rnd(1,11)*5, c=h*60+m;
+    return {id:`m:tc:${h}:${m}`, q:T(`${h} jam ${m} minit = ? minit`,`${h} hours ${m} minutes = ? minutes`), o:opts4(c,[h*100+m,h*60,c+10,h*10+m]),
+      x:T(`${h} jam = ${h*60} minit. ${h*60} + ${m} = ${c} minit.`,`${h} hours = ${h*60} minutes. ${h*60} + ${m} = ${c} minutes.`)};
+  },
+  jam(){
+    const h=rnd(1,12), m=rnd(0,11)*5, f=(H,M)=>`${H}:${pad(M)}`;
+    const c=f(h,m); const cands=[];
+    const sh = m===0?12:m/5, sm=(h*5)%60; cands.push(f(sh,sm));
+    cands.push(f(h%12+1,m), f(h===1?12:h-1,m), f(h,(m+30)%60), f(h,(m+5)%60));
+    return {id:`m:ck:${h}:${m}`, q:T("Pukul berapakah jam ini?","What time does the clock show?"), svg:clockSVG(h,m),
+      o:uniq([c,...cands]).slice(0,4),
+      x:T(`Jarum pendek tunjuk jam (${h}). Jarum panjang tunjuk minit (${m}). Jadi pukul ${c}.`,`The short hand shows the hour (${h}). The long hand shows the minutes (${m}). So it is ${c}.`)};
+  },
+  pecahan(){
+    const n=pick([2,3,4,5,6,8,10]), k=rnd(1,n-1);
+    const c=[[k,n],[n-k,n],[k,n+2],[n,k],[Math.min(k+1,n-1),n],[k,n*2],[k,n+1],[k+1,n+1]];
+    const keys=uniq(c.filter(([a,b])=>a!==b).map(([a,b])=>a+"/"+b)).slice(0,4);
+    return {id:`m:f:${k}/${n}`, q:T("Berapakah bahagian yang berlorek?","What fraction is shaded?"), svg:fracSVG(k,n),
+      o:keys.map(s=>{const [a,b]=s.split("/"); return frac(a,b);}),
+      x:T(`${k} daripada ${n} bahagian sama berlorek, jadi ${k}/${n}.`,`${k} out of ${n} equal parts are shaded, so ${k}/${n}.`)};
+  },
+  ukuran(){
+    const v=rnd(0,3), a=rnd(1,9);
+    if(v===0){ const b=rnd(11,99), c=a*100+b;
+      return {id:`m:u:m${a}:${b}`, q:`${a} m ${b} cm = ? cm`, o:opts4(c,[a*10+b, a*1000+b, a+b, c+100]), x:`1 m = 100 cm. ${a*100} + ${b} = ${c} cm.`}; }
+    if(v===1) return {id:`m:u:kg${a}`, q:`${a} kg = ? g`, o:opts4(a*1000,[a*100,a*10,a*10000]), x:`1 kg = 1000 g.`};
+    if(v===2) return {id:`m:u:l${a}`, q:`${a} ℓ = ? mℓ`, o:opts4(a*1000,[a*100,a*10,a*10000]), x:`1 ℓ = 1000 mℓ.`};
+    return {id:`m:u:cm${a}`, q:`${a} cm = ? mm`, o:opts4(a*10,[a*100,a,a*1000]), x:`1 cm = 10 mm.`};
+  },
+  cerita(){
+    const n=pick(NAMES), v=rnd(0,4);
+    if(v===0){ const a=rnd(3,9), b=rnd(2,9);
+      return {id:`m:c1:${a}:${b}`, q:T(`${n} ada ${a} kotak. Setiap kotak ada ${b} biji guli. Berapakah jumlah guli?`,`${n} has ${a} boxes. Each box has ${b} marbles. How many marbles altogether?`), o:opts4(a*b,[a+b,a*b+b,a*b-a,a*(b+1)]), x:`${a} × ${b} = ${a*b}.`}; }
+    if(v===1){ const a=rnd(2,6), b=rnd(2,9), t=a*b;
+      return {id:`m:c2:${t}:${a}`, q:T(`${t} biji kuih dibahagi sama rata kepada ${a} orang. Berapa biji kuih setiap orang dapat?`,`${t} cakes are shared equally among ${a} people. How many does each person get?`), o:opts4(b,[b+1,b-1,t-a,a]), x:`${t} ÷ ${a} = ${b}.`}; }
+    if(v===2){ const x=rnd(20,50), y=rnd(5,x-3);
+      return {id:`m:c3:${x}:${y}`, q:T(`${n} ada RM${x}. Dia membeli buku berharga RM${y}. Berapakah baki wangnya?`,`${n} has RM${x}. ${n} buys a book for RM${y}. How much money is left?`), o:opts4(x-y,[x+y,x-y+1,x-y-1,x-y+10],v=>"RM"+v), x:`RM${x} − RM${y} = RM${x-y}.`}; }
+    if(v===3){ const x=rnd(25,60), y=rnd(5,x-5);
+      return {id:`m:c4:${x}:${y}`, q:T(`Sebuah bas membawa ${x} orang penumpang. ${y} orang turun di hentian. Berapakah penumpang yang tinggal?`,`A bus has ${x} passengers. ${y} get off at a stop. How many are left?`), o:opts4(x-y,[x+y,x-y+1,x-y-1,x-y+10]), x:`${x} − ${y} = ${x-y}.`}; }
+    const x=rnd(100,600), y=rnd(100,600);
+    return {id:`m:c5:${x}:${y}`, q:T(`Sebuah kedai menjual ${x} buah buku pada hari Isnin dan ${y} buah buku pada hari Selasa. Berapakah jumlah buku yang dijual?`,`A shop sells ${x} books on Monday and ${y} books on Tuesday. How many books altogether?`), o:opts4(x+y,[x+y+10,x+y-10,x+y+100,Math.abs(x-y)]), x:`${x} + ${y} = ${x+y}.`};
+  },
+  bentuk(){
+    const L=[
+      ["Berapakah sisi segi tiga?","How many sides does a triangle have?",3,[4,5,6]],
+      ["Berapakah sisi segi empat sama?","How many sides does a square have?",4,[3,5,6]],
+      ["Berapakah sisi pentagon?","How many sides does a pentagon have?",5,[4,6,8]],
+      ["Berapakah sisi heksagon?","How many sides does a hexagon have?",6,[5,8,4]],
+      ["Berapakah bucu kubus?","How many vertices does a cube have?",8,[6,12,4]],
+      ["Berapakah tepi kubus?","How many edges does a cube have?",12,[8,6,10]],
+      ["Berapakah permukaan rata kubus?","How many flat faces does a cube have?",6,[8,4,12]],
+      ["Berapakah permukaan rata silinder?","How many flat faces does a cylinder have?",2,[1,3,0]],
+      ["Berapakah bucu kon?","How many vertices does a cone have?",1,[0,2,3]],
+      ["Berapakah bucu sfera?","How many vertices does a sphere have?",0,[1,2,4]],
+      ["Berapakah bucu piramid tapak segi empat?","How many vertices does a square-based pyramid have?",5,[4,6,8]]
+    ];
+    const i=rnd(0,L.length-1), r=L[i];
+    return {id:`m:sh:${i}`, q:T(r[0],r[1]), o:[r[2],...r[3]].map(String), x:T(`Jawapan: ${r[2]}.`,`Answer: ${r[2]}.`)};
+  }
+};
+const BASEW = {darab:3,bahagi:2,tambah:2,tolak:2,nilai:1,nombor:1,bundar:1,wang:2,masa:1.5,jam:2,pecahan:2,ukuran:1,cerita:2,bentuk:1};
+function genMath(){
+  const w = MATH_SKILLS.map(k=>{ const st=S.topic["mat:"+k]; const acc = st && st.a>=3 ? st.c/st.a : 0.6; return BASEW[k]*(1+2*(1-acc)); });
+  let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; while(r>w[i]){ r-=w[i]; i++; }
+  const t=MATH_SKILLS[Math.min(i,MATH_SKILLS.length-1)]; const g=GEN[t](); g.t=t; return g;
+}
+
+/* ===================== BUILD QUESTIONS ===================== */
+function asQ(s, g){ // g: {id,t,q,o(correct first, html),x,svg}
+  return {id:g.id, s, t:g.t, q:g.q, svg:g.svg||"", x:g.x||"", opts:shuffle(g.o.map((h,i)=>({h, ok:i===0}))), payload:{t:g.t,q:g.q,o:g.o,x:g.x||"",svg:g.svg||""}};
+}
+function fromBank(s, r){
+  const L = (S.lang==="en" && s==="sn") ? 1 : 0;
+  const pl = v => Array.isArray(v) ? v[L] : v;
+  const [id,t,q,o,x] = r;
+  let qh = pl(q);
+  qh = s==="pi" ? qh : esc(qh);           // PI items carry Jawi markup
+  const parts = qh.split("\n\n");
+  if(parts.length>1) qh = `<span class="passage">${parts[0]}</span>${parts.slice(1).join(" ")}`;
+  return {id, s, t, q:qh, svg:"", x:esc(pl(x)||""), opts:shuffle(o.map((v,i)=>({h:esc(pl(v)), ok:i===0})))};
+}
+function pickFor(s, n, used){
+  const out=[], t=today();
+  if(n<=0) return out;
+  if(s==="mat"){
+    const due = Object.entries(S.items).filter(([id,it])=>id.startsWith("m:") && it.p && it.due<=t && !used.has(id)).sort((a,b)=>a[1].box-b[1].box);
+    for(const [id,it] of due){ if(out.length>=Math.ceil(n/2)) break; out.push(asQ("mat",{id,...it.p})); used.add(id); }
+    let g=0; while(out.length<n && g++<300){ const q=genMath(); if(used.has(q.id)) continue; used.add(q.id); out.push(asQ("mat",q)); }
+    return out;
+  }
+  const due=[], fresh=[], rest=[];
+  for(const r of BANK[s]){ const id=r[0]; if(used.has(id)) continue; const it=S.items[id]; if(!it) fresh.push(r); else if(it.due<=t) due.push(r); else rest.push(r); }
+  shuffle(due).sort((a,b)=>S.items[a[0]].box-S.items[b[0]].box);
+  shuffle(fresh);
+  rest.sort((a,b)=>S.items[a[0]].due.localeCompare(S.items[b[0]].due));
+  for(const r of [...due,...fresh,...rest]){ if(out.length>=n) break; out.push(fromBank(s,r)); used.add(r[0]); }
+  return out;
+}
+function dueCount(){
+  const t=today(); return Object.entries(S.items).filter(([id,it])=>it.due<=t && it.box<=2 && (!id.startsWith("m:") || it.p)).length;
+}
+
+/* ===================== SPACED REPETITION ===================== */
+const INT = {1:1,2:3,3:7,4:14,5:30};
+function grade(q, ok){
+  const t=today();
+  if(q.retry) return;
+  const L = S.log[t] || (S.log[t]={a:0,c:0}); L.a++; if(ok) L.c++;
+  bump(S.topic, q.s+":"+q.t, ok);
+  const prev = S.items[q.id];
+  if(q.s==="mat"){
+    if(!prev && ok){ /* fresh maths fact answered right: nothing to schedule */ }
+    else{
+      const it = prev || {box:0,a:0,c:0};
+      it.a++; if(ok){ it.c++; it.box=Math.min(5,it.box+1); } else it.box=1;
+      it.due=addDays(t, INT[it.box]); it.p=q.payload;
+      if(ok && it.box>=3) delete S.items[q.id]; else S.items[q.id]=it;
+    }
+  } else {
+    const it = prev || {box:0,a:0,c:0};
+    it.a++; if(ok){ it.c++; it.box = prev ? Math.min(5,it.box+1) : 2; } else it.box=1;
+    it.due=addDays(t, INT[it.box]); S.items[q.id]=it;
+  }
+  if(ok){ S.stars++; S.earned++; }
+  save();
+}
+function streakNow(){ const t=today(); return (S.lastMission===t || S.lastMission===addDays(t,-1)) ? S.streak : 0; }
+
+/* ===================== FOOTBALL ===================== */
+const KITS = {
+  merah:{label:"Merah",shirt:"#C8102E",shorts:"#0B6B3A",text:"#FFD200"},
+  putih:{label:"Putih",shirt:"#F2F2F2",shorts:"#1B2A4A",text:"#B08D2C"},
+  biru:{label:"Biru",shirt:"#1F4FB8",shorts:"#FFFFFF",text:"#FFFFFF"},
+  kuning:{label:"Kuning",shirt:"#FFCC00",shorts:"#111111",text:"#111111"},
+  hitam:{label:"Hitam",shirt:"#1A1A1A",shorts:"#1A1A1A",text:"#F2C230"}
+};
+const kit = () => KITS[S.kit] || KITS.merah;
+const BALL = `<svg class="ballic" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9" fill="#fff" stroke="#222" stroke-width="1.6"/><path d="M0-3.6 3.4-1.1 2.1 2.9-2.1 2.9-3.4-1.1Z" fill="#222"/></svg>`;
+function jerseySVG(){
+  const k=kit(), nm=String(S.name).toUpperCase().slice(0,12), long=nm.length>7;
+  return `<svg class="jersey" viewBox="0 0 200 200" role="img" aria-label="Jersi ${esc(nm)} nombor ${S.number}">
+  <path d="M62 18 L86 10 Q100 20 114 10 L138 18 L186 50 L166 88 L146 74 L146 188 L54 188 L54 74 L34 88 L14 50 Z" fill="${k.shirt}" stroke="rgba(0,0,0,.25)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M86 10 Q100 24 114 10" fill="none" stroke="${k.text}" stroke-width="5"/>
+  <text x="100" y="64" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="${k.text}" ${long?'textLength="104" lengthAdjust="spacingAndGlyphs"':""}>${esc(nm)}</text>
+  <text x="100" y="158" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="86" fill="${k.text}" stroke="rgba(0,0,0,.18)" stroke-width="2">${S.number}</text></svg>`;
+}
+function sceneSVG(){
+  const k=kit();
+  let net=""; for(let x=76;x<=284;x+=13) net+=`<line x1="${x}" y1="34" x2="${x}" y2="118"/>`; for(let y=40;y<=118;y+=12) net+=`<line x1="72" y1="${y}" x2="288" y2="${y}"/>`;
+  let stripes=""; for(let i=0;i<9;i++) stripes+=`<rect x="${i*40}" y="28" width="40" height="190" fill="${i%2?"#2A7F43":"#2E8B4A"}"/>`;
+  return `<svg viewBox="0 0 360 210" role="img" aria-label="Sepakan penalti">
+  <rect width="360" height="30" fill="#1E3A2C"/>
+  <g fill="#3E6A55">${Array.from({length:40},(_,i)=>`<circle cx="${6+i*9}" cy="${10+(i%3)*6}" r="3"/>`).join("")}</g>
+  ${stripes}
+  <g stroke="rgba(255,255,255,.85)" stroke-width="2" fill="none"><line x1="0" y1="120" x2="360" y2="120"/><rect x="112" y="120" width="136" height="24"/><path d="M40 120 V172 H320 V120"/></g>
+  <circle cx="180" cy="184" r="2.5" fill="#fff"/>
+  <g id="net"><g stroke="rgba(255,255,255,.35)" stroke-width="1">${net}</g><path d="M70 120 V32 H290 V120" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g>
+  <g id="keeper">
+    <line x1="175" y1="104" x2="171" y2="120" stroke="#1D1D1D" stroke-width="5" stroke-linecap="round"/><line x1="185" y1="104" x2="189" y2="120" stroke="#1D1D1D" stroke-width="5" stroke-linecap="round"/>
+    <rect x="169" y="80" width="22" height="26" rx="5" fill="#A6E22E"/>
+    <line x1="170" y1="84" x2="156" y2="70" stroke="#A6E22E" stroke-width="5" stroke-linecap="round"/><line x1="190" y1="84" x2="204" y2="70" stroke="#A6E22E" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="155" cy="68" r="5" fill="#FF7A1A"/><circle cx="205" cy="68" r="5" fill="#FF7A1A"/>
+    <circle cx="180" cy="71" r="8" fill="#8D5A3B"/></g>
+  <g id="player">
+    <line x1="129" y1="178" x2="126" y2="196" stroke="#B07A55" stroke-width="5" stroke-linecap="round"/><line x1="138" y1="178" x2="143" y2="195" stroke="#B07A55" stroke-width="5" stroke-linecap="round"/>
+    <rect x="122" y="192" width="9" height="5" rx="2" fill="#111"/><rect x="140" y="191" width="9" height="5" rx="2" fill="#111"/>
+    <rect x="123" y="168" width="20" height="11" rx="2" fill="${k.shorts}" stroke="rgba(0,0,0,.25)"/>
+    <rect x="121" y="146" width="24" height="24" rx="5" fill="${k.shirt}" stroke="rgba(0,0,0,.25)"/>
+    <line x1="122" y1="150" x2="113" y2="164" stroke="${k.shirt}" stroke-width="6" stroke-linecap="round"/><line x1="144" y1="150" x2="152" y2="163" stroke="${k.shirt}" stroke-width="6" stroke-linecap="round"/>
+    <text x="133" y="165" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="13" fill="${k.text}">${S.number}</text>
+    <circle cx="133" cy="137" r="9" fill="#B07A55"/><path d="M124 135 Q124 125 134 125 Q143 125 142 133 Q136 129 124 135Z" fill="#2A1A10"/></g>
+  <g id="ball"><circle cx="180" cy="178" r="7" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M180 175.2 182.7 177.1 181.7 180.2 178.3 180.2 177.3 177.1Z" fill="#222"/></g>
+  <text id="banner" x="180" y="80" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="46" fill="#FFD200" stroke="#1D1600" stroke-width="2.5" paint-order="stroke" opacity="0"></text>
+  </svg>`;
+}
+/* sound: tiny synth, only after a tap */
+let AC=null;
+function audio(){ if(!S.sound) return null; try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC; }catch(e){ return null; } }
+function tone(f1,f2,dur,type,vol,delay){ const a=audio(); if(!a) return; const t=a.currentTime+(delay||0), o=a.createOscillator(), g=a.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05); }
+function crowd(delay){ const a=audio(); if(!a) return; const n=a.sampleRate*1.4, b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n); const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); f.type="bandpass"; f.frequency.value=900; f.Q.value=0.7; g.gain.value=0.35; s.buffer=b; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime+(delay||0)); }
+const SFX = {
+  kick(){ tone(160,60,0.12,"triangle",0.4); },
+  goal(){ crowd(0.45); tone(523,784,0.25,"square",0.06,0.5); tone(784,1046,0.35,"square",0.06,0.75); },
+  save(){ tone(300,140,0.5,"sawtooth",0.07,0.5); },
+  whistle(){ for(let i=0;i<2;i++) tone(2600,2500,0.22,"sine",0.12,i*0.3); }
+};
+const reduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function anim(el,frames,opts){ try{ return el.animate(frames,Object.assign({fill:"forwards"},opts)); }catch(e){ return null; } }
+function shoot(ok){
+  const ball=$("ball"), kp=$("keeper"), pl=$("player"), net=$("net"), bn=$("banner");
+  if(!ball) return;
+  const goals=[[-68,-124],[68,-124],[-74,-86],[74,-86],[-40,-118],[40,-118]];
+  const t=pick(goals), side=t[0]<0?-1:1;
+  bn.textContent = ok ? pick(["GOL!","GOOOL!","GOL!!"]) : pick(["DISELAMATKAN!","TERSEKAT!"]);
+  bn.setAttribute("font-size", ok?46:30);
+  SFX.kick(); ok ? SFX.goal() : SFX.save();
+  if(reduce()){ bn.setAttribute("opacity",1); return; }
+  anim(pl,[{transform:"translate(0,0) rotate(0)"},{transform:"translate(16px,-3px) rotate(10deg)"},{transform:"translate(10px,0) rotate(0)"}],{duration:380,easing:"ease-out"});
+  if(ok){
+    anim(ball,[{transform:"translate(0,0) scale(1)"},{transform:`translate(${t[0]}px,${t[1]}px) scale(.62)`}],{duration:480,delay:220,easing:"cubic-bezier(.15,.7,.3,1)"});
+    anim(kp,[{transform:"translate(0,0) rotate(0)"},{transform:`translate(${-side*58}px,12px) rotate(${-side*75}deg)`}],{duration:420,delay:260,easing:"ease-out"});
+    anim(net,[{transform:"scale(1)"},{transform:"scale(1.03,1.05)"},{transform:"scale(1)"}],{duration:300,delay:680,fill:"none"});
+    anim(pl,[{transform:"translate(10px,0)"},{transform:"translate(10px,-26px) rotate(-6deg)"},{transform:"translate(10px,0)"},{transform:"translate(10px,-18px)"},{transform:"translate(10px,0)"}],{duration:900,delay:800,easing:"ease-in-out"});
+  } else {
+    const stop=[t[0]*0.78, t[1]*0.78+18];
+    anim(ball,[{transform:"translate(0,0) scale(1)"},{transform:`translate(${stop[0]}px,${stop[1]}px) scale(.7)`,offset:.6},{transform:`translate(${stop[0]*0.4}px,${stop[1]*0.35}px) scale(.85)`}],{duration:800,delay:220,easing:"ease-out"});
+    anim(kp,[{transform:"translate(0,0) rotate(0)"},{transform:`translate(${side*Math.min(60,Math.abs(stop[0]))}px,10px) rotate(${side*70}deg)`}],{duration:380,delay:240,easing:"ease-out"});
+  }
+  anim(bn,[{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1.15)",offset:.6},{opacity:1,transform:"scale(1)"}],{duration:500,delay:650,easing:"ease-out"});
+}
+
+/* ===================== LEAGUE =====================
+   Week runs Mon–Sun. Mon–Fri: one league round a day (6 teams, single round robin = 5 rounds).
+   Sat or Sun: weekly cup final vs the top rival, if he played at least 3 league matches that week.
+   Rival goals = round(rating × questions), so each match has a clear target. Ratings follow his last-7-day accuracy. */
+const RIVALS=[
+  {n:"Kancil United",c:"#A0662D",ab:"KU"},
+  {n:"Helang Perak",c:"#5F6F80",ab:"HP"},
+  {n:"Seladang FC",c:"#6B4226",ab:"SF"},
+  {n:"Tapir Rovers",c:"#2B2B2B",ab:"TR"},
+  {n:"Badak Athletic",c:"#2E7D32",ab:"BA"}
+];
+const OFFS=[0.08,0.03,-0.03,-0.08,-0.14]; // he meets rival 5 on Monday … rival 1 on Friday: easiest first
+const DAYS=["Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu","Ahad"];
+const FINAL_BONUS=20, FINAL_MIN=3;
+const teamName = () => S.team || `${S.name} FC`;
+const tname = i => i===0 ? teamName() : RIVALS[i-1].n;
+function crest(i){ const k=kit(); return `<span class="crest" style="background:${i===0?k.shirt:RIVALS[i-1].c};color:${i===0?k.text:"#fff"}">${i===0?S.number:RIVALS[i-1].ab}</span>`; }
+const dayIdx = s => (new Date((s||today())+"T00:00:00").getDay()+6)%7;
+const weekKey = s => addDays(s||today(), -dayIdx(s));
+function hashStr(s){ let h=1779033703^s.length; for(let i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return h>>>0; }
+function rng(seed){ let a=hashStr(seed); return ()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function level(){ let a=0,c=0; for(let i=1;i<=7;i++){ const v=S.log[addDays(today(),-i)]; if(v){ a+=v.a; c+=v.c; } } return a>=20 ? c/a : 0.7; }
+function week(wk){
+  S.weeks = S.weeks || {};
+  if(!S.weeks[wk]){
+    const b=level(), first=!Object.keys(S.weeks).length;
+    S.weeks[wk]={r:OFFS.map(o=>Math.round(Math.min(0.92,Math.max(0.4,b+o))*100)/100),res:{},final:null,join:first&&wk===weekKey()?Math.min(4,dayIdx()):0}; save();
+  }
+  return S.weeks[wk];
+}
+const needFinal = w => Math.min(FINAL_MIN, 5-(w.join||0)); // first week: only the days left after he joined
+const ROUNDS = (()=>{ let arr=[1,2,3,4,5]; const R=[]; for(let r=0;r<5;r++){ const cur=[0,...arr]; R.push([[cur[0],cur[5]],[cur[1],cur[4]],[cur[2],cur[3]]]); arr=[arr[4],...arr.slice(0,4)]; } return R; })();
+function oppOn(d){ const m=ROUNDS[d].find(p=>p.includes(0)); return m[0]===0?m[1]:m[0]; }
+function rivalScore(wk,d,a,b){ const g=rng(wk+":"+d+":"+a+"-"+b), w=week(wk); const n=S.daily, goals=s=>Math.max(0,Math.min(n,Math.round(n*(s+(g()-0.5)*0.3)))); return [goals(w.r[a-1]),goals(w.r[b-1])]; }
+function table(wk, upto){
+  const w=week(wk), T=Array.from({length:6},(_,i)=>({i,P:0,W:0,D:0,L:0,F:0,A:0,Pts:0}));
+  const rec=(a,b,ga,gb)=>{ [[a,ga,gb],[b,gb,ga]].forEach(([x,f,ag])=>{ const s=T[x]; s.P++; s.F+=f; s.A+=ag; if(f>ag){ s.W++; s.Pts+=3; } else if(f===ag){ s.D++; s.Pts++; } else s.L++; }); };
+  for(let d=0; d<=Math.min(4,upto); d++){
+    for(const [a,b] of ROUNDS[d]){
+      if(a===0||b===0){ const r=w.res[d]; if(r) rec(0, a===0?b:a, r.gf, r.ga); continue; }
+      const [ga,gb]=rivalScore(wk,d,a,b); rec(a,b,ga,gb);
+    }
+  }
+  return T.sort((x,y)=>y.Pts-x.Pts || (y.F-y.A)-(x.F-x.A) || y.F-x.F || x.i-y.i);
+}
+const targetFor = (rating,n) => Math.min(n-1, Math.round(rating*n));
+function todayComp(){
+  const t=today(), d=dayIdx(t), wk=weekKey(t), w=week(wk), n=S.daily;
+  if(d<=4){
+    if(w.res[d]) return null;
+    const o=oppOn(d), rating=w.r[o-1];
+    return {type:"league",d,wk,opp:o,rating,target:targetFor(rating,n)};
+  }
+  if(w.final) return null;
+  const played=Object.keys(w.res).length;
+  if(played<needFinal(w)) return {type:"none",played};
+  const top=table(wk,4).find(x=>x.i!==0), rating=Math.min(0.95,w.r[top.i-1]+0.04);
+  return {type:"final",d,wk,opp:top.i,rating,target:targetFor(rating,n)};
+}
+function cabinet(){
+  const cur=weekKey(), d=dayIdx(); let L=0,C=0;
+  for(const [wk,w] of Object.entries(S.weeks||{})){
+    if(w.final && w.final.won) C++;
+    if((wk<cur || (wk===cur && d>=5)) && Object.keys(w.res).length && table(wk,4)[0].i===0) L++;
+  }
+  return {L,C};
+}
+function leagueHTML(){
+  const t=today(), d=dayIdx(t), wk=weekKey(t), w=week(wk), tb=table(wk,Math.min(d,4));
+  const played=Object.keys(w.res).length, cab=cabinet();
+  const fx=[0,1,2,3,4].map(dd=>{
+    const o=oppOn(dd), r=w.res[dd];
+    let st, cls="";
+    if(r){ const res=r.gf>r.ga?"M":r.gf===r.ga?"S":"K"; cls=res==="M"?"win":res==="S"?"draw":"loss"; st=`<b>${res} ${r.gf}–${r.ga}</b>`; }
+    else st = dd<(w.join||0) ? "Belum sertai" : dd<d ? "Tidak main" : dd===d ? "<b>Hari ini</b>" : "Akan datang";
+    return `<div class="fx ${cls}${dd===d&&!r?" now":""}"><span class="label">${DAYS[dd].slice(0,3)}</span>${crest(o)}<small>${st}</small></div>`;
+  });
+  let fin; const need=needFinal(w);
+  if(w.final) fin=`<b>${w.final.won?"JUARA":"Kalah"} ${w.final.gf}–${w.final.ga}</b>`;
+  else if(d>=5) fin = played>=need ? "<b>Hari ini</b>" : "Tidak layak";
+  else fin = played>=need ? "<b>Layak!</b>" : `Perlu ${need-played} lagi`;
+  fx.push(`<div class="fx cup${w.final&&w.final.won?" win":""}${d>=5&&!w.final&&played>=need?" now":""}"><span class="label">Sab/Ahd</span><span class="crest cupc" aria-hidden="true">${CUP}</span><small>Final piala<br>${fin}</small></div>`);
+  const rows=tb.map((s,p)=>`<tr class="${s.i===0?"me":""}"><td>${p+1}</td><td class="tm">${crest(s.i)}<span>${esc(tname(s.i))}</span></td><td>${s.P}</td><td>${s.W}</td><td>${s.D}</td><td>${s.L}</td><td>${s.F-s.A>0?"+":""}${s.F-s.A}</td><td><b>${s.Pts}</b></td></tr>`).join("");
+  return `<div class="panel league">
+    <div class="top"><div><p class="label">Minggu bermula ${new Date(wk+"T00:00:00").toLocaleDateString("ms-MY",{day:"numeric",month:"short"})}</p><h2>Liga minggu ini</h2></div>
+      <div class="cab" title="Kabinet trofi"><span>${CUP}</span><div><b>${cab.C}</b> piala<br><b>${cab.L}</b> juara liga</div></div></div>
+    <div class="fixtures">${fx.join("")}</div>
+    <div class="ltable"><table><thead><tr><th>#</th><th class="tm">Pasukan</th><th title="Main">P</th><th title="Menang">M</th><th title="Seri">S</th><th title="Kalah">K</th><th title="Beza gol">BG</th><th>Mata</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:.85rem">Menang 3 mata, seri 1, kalah 0. Main sekurang-kurangnya ${need} perlawanan liga (Isnin–Jumaat) untuk layak ke final piala hujung minggu.</p>
+  </div>`;
+}
+const CUP = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3V3Zm0 5H6a2 2 0 0 0 1.2 1.8C7 9.3 7 8.7 7 8Zm10 0c0 .7 0 1.3-.2 1.8A2 2 0 0 0 18 8h-1Z" fill="#F2B705" stroke="#8A6400" stroke-width=".8"/></svg>`;
+
+/* ===================== VIEWS ===================== */
+function show(v){ ["home","quiz","done","parent"].forEach(k=>$("v-"+k).hidden = k!==v); window.scrollTo(0,0); }
+function greet(){ const h=new Date().getHours(); return h<12?"Selamat pagi":h<15?"Selamat tengah hari":h<19?"Selamat petang":"Selamat malam"; }
+
+function renderHome(){
+  const t=today(), done = S.lastMission===t, st=streakNow();
+  const plan = PLAN[S.daily]||PLAN[15];
+  const goalPct = Math.min(100, Math.round(100*S.stars/Math.max(1,S.goal)));
+  const subjTiles = KEYS.map(k=>{
+    const a=Object.entries(S.topic).filter(([kk])=>kk.startsWith(k+":")).reduce((s,[,v])=>({a:s.a+v.a,c:s.c+v.c}),{a:0,c:0});
+    return `<button class="subj" style="--sc:${SUBJ[k].c}" data-practice="${k}"><span class="badge">${SUBJ[k].short}</span><div><b>${sname(k)}</b><small>${a.a?`${pct(a.c,a.a)}% gol · ${a.a} sepakan`:"Belum berlatih"}</small></div></button>`;
+  }).join("");
+  const due = dueCount();
+  const comp = todayComp();
+  let tag="Perlawanan hari ini", head, sub, btn;
+  if(comp && comp.type==="league"){
+    tag=`Liga · ${DAYS[comp.d]}`; head=`${esc(teamName())} lawan ${tname(comp.opp)}`;
+    sub=`${tname(comp.opp)} akan jaringkan ${comp.target} gol. Jaringkan ${comp.target+1} daripada ${S.daily} untuk menang, ${comp.target} untuk seri.`; btn="Sepak mula!";
+  } else if(comp && comp.type==="final"){
+    tag="Final Piala Mingguan"; head=`Final lawan ${tname(comp.opp)}`;
+    sub=`Jaringkan ${comp.target+1} daripada ${S.daily} untuk menjulang piala (+${FINAL_BONUS} gol). Jika seri, sepakan kedua menentukan juara.`; btn="Masuk padang final!";
+  } else if(comp && comp.type==="none"){
+    head=`${S.daily} sepakan penalti`; sub=`Hujung minggu ini perlawanan persahabatan sahaja. Main ${FINAL_MIN} perlawanan liga minggu depan untuk layak ke final.`; btn=done?"Perlawanan persahabatan":"Sepak mula!";
+  } else {
+    head = dayIdx()<=4 ? "Perlawanan liga hari ini tamat!" : "Final minggu ini tamat!"; sub=`Datang lagi esok untuk perlawanan ke-${st+1} berturut-turut.`; btn="Perlawanan persahabatan";
+  }
+  $("v-home").innerHTML = `
+  <div class="app">
+    <div class="top">
+      <div><p class="label">${new Date().toLocaleDateString("ms-MY",{weekday:"long",day:"numeric",month:"long"})}</p><h1>${greet()}, ${esc(S.name)}!</h1></div>
+      <button class="ghost" id="toParent">Ibu / Ayah</button>
+    </div>
+    <div class="kickoff pitch">
+      ${jerseySVG()}
+      <div class="body">
+        <p class="label" style="color:#fff;opacity:.85">${tag}</p>
+        <h2>${head}</h2>
+        <div class="mix">${comp&&comp.opp?crest(0)+" vs "+crest(comp.opp):""}${KEYS.map((k,i)=>plan[i]?`<span>${SUBJ[k].short} ${plan[i]}</span>`:"").join("")}</div>
+        <p style="font-size:.95rem">${sub}</p>
+        <button class="go" id="goMission">${btn}</button>
+      </div>
+    </div>
+    ${leagueHTML()}
+    <div class="stats">
+      <div class="stat"><span class="label">Perlawanan berturut</span><b>${st}</b></div>
+      <div class="stat"><span class="label">Gol</span><b>${BALL} ${S.stars}</b></div>
+      <div class="stat"><span class="label">Trofi</span><b style="font-size:1.1rem;line-height:1.2">${S.stars>=S.goal?"Sedia!":`${S.goal-S.stars} gol lagi`}</b><div class="meter"><i style="width:${goalPct}%"></i></div></div>
+    </div>
+    ${S.stars>=S.goal?`<div class="revise" style="background:var(--sun);color:#1D1600"><div><h3>Trofi sedia!</h3><p>${esc(S.reward)}. Tunjukkan kepada ibu atau ayah.</p></div></div>`:""}
+    ${due?`<div class="revise"><div><h3>Latihan penalti</h3><p class="muted">${due} sepakan yang pernah terlepas menunggu untuk dicuba semula.</p></div><button class="btn" id="goRevise">Cuba semula</button></div>`:""}
+    <div style="display:flex;flex-direction:column;gap:10px"><h2>Sesi latihan ikut subjek</h2><div class="subjects">${subjTiles}</div></div>
+  </div>`;
+  $("goMission").onclick = startMission;
+  $("toParent").onclick = renderGate;
+  if($("goRevise")) $("goRevise").onclick = startRevise;
+  document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>startPractice(b.dataset.practice));
+  show("home");
+}
+
+let Q=null;
+const match = (list,mode) => ({list,i:0,mode,res:[],g:0,sv:0,yc:0,miss:0,run:0,best:0,rm:0,comp:null});
+function startMission(){
+  const plan = PLAN[S.daily]||PLAN[15], used=new Set(), per={};
+  KEYS.forEach((k,i)=>per[k]=pickFor(k,plan[i],used));
+  const list=[]; let more=true;
+  while(more){ more=false; for(const k of KEYS){ if(per[k].length){ list.push(per[k].shift()); more=true; } } }
+  Q=match(list,"mission");
+  const c=todayComp();
+  if(c && (c.type==="league"||c.type==="final")){ c.target=targetFor(c.rating,list.length); Q.comp=c; }
+  renderQ();
+}
+function startPractice(s){ Q=match(pickFor(s,10,new Set()),"practice"); renderQ(); }
+function startRevise(){
+  const t=today(), list=[];
+  for(const [id,it] of Object.entries(S.items)){
+    if(it.due>t || it.box>2) continue;
+    if(id.startsWith("m:")){ if(it.p) list.push(asQ("mat",{id,...it.p})); continue; }
+    for(const s of ["bm","bi","pi","sn"]){ const r=BANK[s].find(x=>x[0]===id); if(r){ list.push(fromBank(s,r)); break; } }
+  }
+  Q=match(shuffle(list).slice(0,15),"revise"); renderQ();
+}
+
+function speakText(q){
+  const tmp=document.createElement("div"); tmp.innerHTML=q.q; let s=tmp.textContent;
+  const lang = SUBJ[q.s].speak || (S.lang==="en"?"en":"ms");
+  if(lang==="ms") s=s.replace(/×/g," darab ").replace(/÷/g," bahagi ").replace(/= \?/g," sama dengan berapa").replace(/_+/g," kosong ");
+  else s=s.replace(/×/g," times ").replace(/÷/g," divided by ").replace(/= \?/g," equals what").replace(/_+/g," blank ");
+  const opts = q.opts.map(o=>{ tmp.innerHTML=o.h; return tmp.textContent; }).join(". ");
+  return {text: s+". "+opts, lang};
+}
+function speak(q){
+  try{
+    const {text,lang}=speakText(q); speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); const vs=speechSynthesis.getVoices();
+    const v = lang==="ms" ? (vs.find(v=>/^ms/i.test(v.lang))||vs.find(v=>/^id/i.test(v.lang))) : (vs.find(v=>/^en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang)));
+    if(v){ u.voice=v; u.lang=v.lang; } else u.lang = lang==="ms"?"ms-MY":"en-GB";
+    u.rate=0.9; speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function scoreHTML(){
+  const first=Q.res.filter(r=>r.ok).length;
+  const need = Q.comp ? `<span class="need">${Q.comp.type==="final"?"Final":"Liga"} vs ${esc(tname(Q.comp.opp))}: ${first}/${Q.comp.target+1} gol untuk menang</span>` : "";
+  return `<div class="score"><div class="board"><small>Gol</small><b>${Q.g}</b><span>–</span><b>${Q.sv}</b><small>Selamat</small></div>${Array.from({length:Q.yc},()=>`<span class="ycard" title="Kad kuning"></span>`).join("")}</div>${need?`<div class="score" style="margin-top:6px">${need}</div>`:""}`;
+}
+function renderQ(){
+  if(!Q.list.length){ toast("Tiada sepakan untuk dicuba semula."); renderHome(); return; }
+  const q=Q.list[Q.i], n=Q.list.length;
+  const canSpeak = "speechSynthesis" in window;
+  $("v-quiz").innerHTML = `
+  <div class="app">
+    <div class="qbar"><button class="x" id="quit" aria-label="Keluar">×</button><div class="prog"><i style="width:${Math.round(100*Q.i/n)}%"></i></div><span class="count">${Q.i+1}/${n}</span>
+      <button class="mute" id="mute" aria-label="${S.sound?"Matikan bunyi":"Hidupkan bunyi"}">${S.sound?"🔊":"🔇"}</button></div>
+    <div id="score">${scoreHTML()}</div>
+    <div class="card" style="--sc:${SUBJ[q.s].c}">
+      <div class="scene">${sceneSVG()}</div>
+      <span class="chip">${sname(q.s)} · ${TL[q.t]||q.t}${q.retry?" · sepakan kedua":""}</span>
+      ${q.svg?`<div class="visual">${q.svg}</div>`:""}
+      <div class="qtext">${q.q}</div>
+      ${canSpeak?`<button class="speak" id="say">▶ Dengar soalan</button>`:""}
+      <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.h}</button>`).join("")}</div>
+      <div id="fb"></div>
+    </div>
+  </div>`;
+  $("quit").onclick = ()=>{ try{speechSynthesis.cancel();}catch(e){} renderHome(); };
+  $("mute").onclick = ()=>{ S.sound=!S.sound; save(); const m=$("mute"); m.textContent=S.sound?"🔊":"🔇"; m.setAttribute("aria-label",S.sound?"Matikan bunyi":"Hidupkan bunyi"); };
+  if(canSpeak) $("say").onclick = ()=>speak(q);
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  show("quiz");
+}
+function answer(i){
+  const q=Q.list[Q.i], ok=q.opts[i].ok;
+  document.querySelectorAll(".opt").forEach((b,j)=>{ b.disabled=true; if(q.opts[j].ok) b.classList.add("ok"); else if(j===i) b.classList.add("bad"); });
+  grade(q, ok);
+  if(!q.retry) Q.res.push({q, ok}); else if(!ok) Q.rm++;
+  if(ok){ Q.g++; Q.run++; Q.best=Math.max(Q.best,Q.run); Q.miss=0; } else { Q.sv++; Q.run=0; Q.miss++; }
+  const booked = !ok && Q.miss>=2;
+  if(booked){ Q.yc++; Q.miss=0; }
+  if(!ok && !q.retry) Q.list.push({...q, retry:true, opts:shuffle(q.opts.map(o=>({...o})))});
+  $("score").innerHTML = scoreHTML();
+  document.querySelector(".scene").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"start"});
+  shoot(ok);
+  const right = q.opts.find(o=>o.ok).h;
+  const praise = pick(["Gol cantik!","Tendangan padu!","Tepat ke penjuru!","Hebat!","Bola masuk!"]);
+  setTimeout(()=>{
+    if(booked) SFX.whistle();
+    $("fb").innerHTML = `<div class="fb ${ok?"ok":"bad"}"><h3>${ok?`${praise}${q.retry?"":" +1 gol"}`:"Penjaga gol selamatkan!"}</h3>
+      ${ok?"":`<p>Jawapan: <b>${right}</b></p>`}<p>${q.x}</p>
+      ${booked?`<div class="booking"><span class="big" aria-hidden="true"></span><div><b>Kad kuning!</b><br>Dua kali tersasar berturut-turut. Tarik nafas, baca soalan dua kali, kemudian sepak.</div></div>`:""}
+      ${!ok&&!q.retry?`<p class="muted">Kamu dapat sepakan kedua untuk soalan ini di hujung perlawanan.</p>`:""}
+      <button class="next" id="next">${Q.i+1<Q.list.length?"Sepakan seterusnya":"Wisel penamat"}</button></div>`;
+    $("next").onclick = ()=>{ Q.i++; if(Q.i<Q.list.length) renderQ(); else finish(); };
+    $("next").focus({preventScroll:true});
+    $("fb").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"nearest"});
+  }, reduce()?100:1300);
+}
+function finish(){
+  const t=today(); let bonus=0, streakMsg="";
+  if(Q.mode==="mission" && S.lastMission!==t){
+    S.streak = S.lastMission===addDays(t,-1) ? S.streak+1 : 1;
+    S.lastMission=t; bonus=5; S.stars+=bonus; S.earned+=bonus; save();
+    streakMsg = S.streak>1 ? `${S.streak} perlawanan berturut-turut!` : "Perlawanan pertama dalam rekod baharu. Datang lagi esok!";
+  }
+  tone(2600,2500,0.25,"sine",0.12); tone(2600,2500,0.25,"sine",0.12,0.35); tone(2600,2500,0.6,"sine",0.12,0.7);
+  const c=Q.res.filter(r=>r.ok).length, n=Q.res.length;
+  const wrong=Q.res.filter(r=>!r.ok);
+  let compHTML="";
+  if(Q.comp){
+    const C=Q.comp, w=week(C.wk), ga=C.target, opp=esc(tname(C.opp));
+    if(C.type==="league" && !w.res[C.d]){
+      w.res[C.d]={gf:c,ga,opp:C.opp}; save();
+      const r=c>ga?"MENANG":c===ga?"SERI":"KALAH", pts=c>ga?3:c===ga?1:0;
+      const pos=table(C.wk,C.d).findIndex(s=>s.i===0)+1;
+      compHTML=`<div class="result ${c>ga?"win":c===ga?"draw":"loss"}"><p class="label">Liga · ${DAYS[C.d]}</p><h2>${r} ${c}–${ga} lawan ${opp}</h2><p>+${pts} mata · Kedudukan liga: ke-${pos}${pos===1?" (di puncak!)":""}</p></div>`;
+    }
+    if(C.type==="final" && !w.final){
+      const shoot = c===ga, won = c>ga || (shoot && Q.rm===0);
+      w.final={gf:c,ga,opp:C.opp,won}; if(won){ S.stars+=FINAL_BONUS; S.earned+=FINAL_BONUS; } save();
+      compHTML=`<div class="result ${won?"win":"loss"}"><p class="label">Final Piala Mingguan</p>${won?`<div class="bigcup">${CUP}</div>`:""}<h2>${won?"JUARA PIALA!":"Naib juara"} ${c}–${ga} lawan ${opp}</h2>
+        <p>${shoot?(won?"Seri, tetapi semua sepakan kedua masuk. Menang adu penalti!":"Seri, dan kalah adu penalti. Cuba lagi minggu depan."):(won?`+${FINAL_BONUS} gol bonus masuk kabinet trofi.`:"Final baharu menunggu minggu depan.")}</p></div>`;
+    }
+  }
+  const awards=[];
+  if(c===n && n) awards.push("Perlawanan sempurna");
+  if(Q.best>=3) awards.push(`Hatrik! ${Q.best} gol berturut-turut`);
+  if(n && c/n>=0.8) awards.push("Pemain terbaik perlawanan");
+  if(Q.yc===0 && n) awards.push("Tiada kad kuning");
+  if(bonus) awards.push(`Bonus perlawanan +${bonus} gol`);
+  $("v-done").innerHTML = `
+  <div class="app"><div class="card done">
+    <p class="label">Wisel penamat</p>
+    <div class="final"><span class="who">${esc(S.name)} #${S.number}</span><span class="num">${Q.g} – ${Q.sv}</span><span class="who">Penjaga gol</span></div>
+    ${compHTML || `<h1>${c===n?"Sempurna!":c>=n*0.7?"Menang besar!":"Usaha yang bagus, kapten!"}</h1>`}
+    <p style="font-size:1.15rem">${c} daripada ${n} sepakan pertama masuk gol.${Q.yc?` Kad kuning: ${Q.yc}.`:""}</p>
+    ${awards.length?`<div class="awards">${awards.map(a=>`<span>${a}</span>`).join("")}</div>`:""}
+    ${streakMsg?`<p class="muted">${streakMsg}</p>`:""}
+    ${wrong.length?`<div class="wronglist"><h3>Tonton ulangan</h3>${wrong.map(r=>{const tmp=document.createElement("div"); tmp.innerHTML=r.q.q; tmp.querySelectorAll(".passage").forEach(p=>p.remove()); return `<div><b>${esc(tmp.textContent.slice(0,140))}</b><br>Jawapan: ${r.q.opts.find(o=>o.ok).h}</div>`;}).join("")}</div>`:""}
+    ${Q.comp?leagueHTML():""}
+    <button class="next" id="home" style="align-self:center">Ke bilik persalinan</button>
+  </div></div>`;
+  $("home").onclick = renderHome;
+  show("done");
+}
+
+/* ===================== PARENT ===================== */
+function renderGate(){
+  const a=rnd(11,19), b=rnd(11,19);
+  $("v-parent").innerHTML = `<div class="app"><div class="top"><h1>Untuk ibu dan ayah</h1><button class="ghost" id="back">Kembali</button></div>
+  <div class="panel gate"><p>Jawab untuk masuk: <b style="font-size:1.3rem">${a} × ${b} = ?</b></p>
+  <form id="gf" class="row"><input id="gate-ans" inputmode="numeric" autocomplete="off" aria-label="Jawapan"><button class="btn">Masuk</button></form><p class="muted" id="gate-msg"></p></div></div>`;
+  $("back").onclick=renderHome;
+  $("gf").onsubmit = e=>{ e.preventDefault(); if(+$("gate-ans").value===a*b) renderParent(); else $("gate-msg").textContent="Jawapan salah. Cuba lagi."; };
+  show("parent"); $("gate-ans").focus();
+}
+function renderParent(){
+  const t=today();
+  const days=Array.from({length:14},(_,i)=>addDays(t,i-13));
+  const tot=Object.values(S.log).reduce((s,v)=>({a:s.a+v.a,c:s.c+v.c}),{a:0,c:0});
+  const subjBars = KEYS.map(k=>{
+    const v=Object.entries(S.topic).filter(([kk])=>kk.startsWith(k+":")).reduce((s,[,x])=>({a:s.a+x.a,c:s.c+x.c}),{a:0,c:0});
+    return `<div class="bar" style="--sc:${SUBJ[k].c}"><span>${SUBJ[k].bm}</span><div class="track"><i style="width:${pct(v.c,v.a)}%"></i></div><span>${v.a?pct(v.c,v.a)+"% · "+v.a:"—"}</span></div>`;
+  }).join("");
+  const weak = Object.entries(S.topic).filter(([,v])=>v.a>=4).map(([k,v])=>({k,acc:v.c/v.a,a:v.a})).sort((x,y)=>x.acc-y.acc).slice(0,3);
+  $("v-parent").innerHTML = `<div class="app">
+  <div class="top"><h1>Untuk ibu dan ayah</h1><button class="ghost" id="back">Kembali</button></div>
+  <div class="panel">
+    <h2>Ringkasan</h2>
+    <div class="stats">
+      <div class="stat" style="background:var(--bg)"><span class="label">Hari berturut</span><b>${streakNow()}</b></div>
+      <div class="stat" style="background:var(--bg)"><span class="label">Soalan dijawab</span><b>${tot.a}</b></div>
+      <div class="stat" style="background:var(--bg)"><span class="label">Ketepatan</span><b>${tot.a?pct(tot.c,tot.a)+"%":"—"}</b></div>
+    </div>
+    <div><p class="label" style="margin-bottom:6px">14 hari lepas (soalan sehari)</p><div class="days">${days.map(d=>{const v=S.log[d]; return `<div class="day ${v&&v.a?"on":""}" title="${d}">${v&&v.a?v.a:""}</div>`;}).join("")}</div></div>
+  </div>
+  <div class="panel"><h2>Ketepatan ikut subjek</h2><div class="bars">${subjBars}</div></div>
+  <div class="panel"><h2>Topik paling lemah</h2>${weak.length?`<div class="weak">${weak.map(w=>{const [s,tp]=w.k.split(":"); return `<div><span>${SUBJ[s].short} · ${TL[tp]||tp}</span><span>${Math.round(w.acc*100)}% (${w.a})</span></div>`;}).join("")}</div><p class="muted">Topik ini diberi lebih banyak soalan secara automatik.</p>`:`<p class="muted">Perlu sekurang-kurangnya 4 jawapan bagi satu topik sebelum ia dinilai.</p>`}
+    <p class="muted">${dueCount()} soalan dalam senarai ulang kaji hari ini.</p></div>
+  <div class="panel"><h2>Tetapan</h2>
+    <form id="pf" class="form">
+      <label class="field">Nama anak<input id="p-name" value="${esc(S.name)}" maxlength="20"></label>
+      <label class="field">Nama pasukan<input id="p-team" value="${esc(S.team)}" maxlength="22" placeholder="${esc(S.name)} FC"></label>
+      <label class="field">Nombor jersi<input id="p-num" type="number" min="1" max="99" value="${S.number}"></label>
+      <label class="field">Warna jersi<select id="p-kit">${Object.entries(KITS).map(([k,v])=>`<option value="${k}"${S.kit===k?" selected":""}>${v.label}</option>`).join("")}</select></label>
+      <label class="field">Bunyi<select id="p-sound"><option value="1"${S.sound?" selected":""}>Hidup</option><option value="0"${S.sound?"":" selected"}>Mati</option></select></label>
+      <label class="field">Bahasa Matematik & Sains<select id="p-lang"><option value="bm"${S.lang==="bm"?" selected":""}>Bahasa Melayu</option><option value="en"${S.lang==="en"?" selected":""}>English (DLP)</option></select></label>
+      <label class="field">Soalan setiap misi<select id="p-daily">${[10,15,20].map(n=>`<option${S.daily===n?" selected":""}>${n}</option>`).join("")}</select></label>
+      <label class="field">Gol untuk trofi<input id="p-goal" type="number" min="10" max="1000" step="10" value="${S.goal}"></label>
+      <label class="field" style="grid-column:1/-1">Trofi (ganjaran sebenar)<input id="p-reward" value="${esc(S.reward)}" maxlength="60"></label>
+      <div class="row"><button class="btn">Simpan</button></div>
+    </form>
+  </div>
+  <div class="panel"><h2>Trofi (ganjaran)</h2><p>${S.stars} / ${S.goal} gol. Jumlah gol sepanjang masa: ${S.earned}.</p>
+    <div class="row"><button class="btn" id="paid"${S.stars<S.goal?" disabled":""}>Trofi sudah diberi (tolak ${S.goal} gol)</button></div></div>
+  <div class="panel"><h2>Padam kemajuan</h2><p class="muted">Kemajuan disimpan dalam pelayar pada peranti ini sahaja.</p>
+    <div class="row" id="resetRow"><button class="btn sec" id="reset">Padam semua kemajuan</button></div></div>
+  </div>`;
+  $("back").onclick=renderHome;
+  $("pf").onsubmit = e=>{ e.preventDefault();
+    S.name=$("p-name").value.trim()||"Champion"; S.team=$("p-team").value.trim(); S.number=Math.max(1,Math.min(99,Math.round(+$("p-num").value)||7)); S.kit=$("p-kit").value; S.sound=$("p-sound").value==="1"; S.lang=$("p-lang").value; S.daily=+$("p-daily").value;
+    S.goal=Math.max(10,Math.min(1000,+$("p-goal").value||100)); S.reward=$("p-reward").value.trim()||DEF.reward;
+    save(); toast("Tetapan disimpan"); renderParent(); };
+  $("paid").onclick = ()=>{ if(S.stars>=S.goal){ S.stars-=S.goal; save(); toast("Trofi direkodkan"); renderParent(); } };
+  $("reset").onclick = ()=>{ $("resetRow").innerHTML = `<p style="flex-basis:100%">Padam semua gol, rekod dan sejarah? Ini tidak boleh dibatalkan.</p><button class="btn danger" id="resetYes">Ya, padam</button><button class="btn sec" id="resetNo">Batal</button>`;
+    $("resetYes").onclick=()=>{ const keep={name:S.name,lang:S.lang,daily:S.daily,goal:S.goal,reward:S.reward}; S=Object.assign(JSON.parse(JSON.stringify(DEF)),keep); save(); toast("Kemajuan dipadam"); renderParent(); };
+    $("resetNo").onclick=renderParent; };
+  show("parent");
+}
+
+try{ if("speechSynthesis" in window) speechSynthesis.getVoices(); }catch(e){}
+renderHome();
+</script>
